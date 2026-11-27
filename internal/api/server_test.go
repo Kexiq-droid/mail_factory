@@ -356,6 +356,32 @@ func TestLaunchAuthCSRFAndHostProtection(t *testing.T) {
 	if tracked != 2 {
 		t.Fatalf("expected two tracking events, got %d", tracked)
 	}
+	var composeBody bytes.Buffer
+	composeWriter := multipart.NewWriter(&composeBody)
+	composePart, _ := composeWriter.CreateFormFile("file", "note.txt")
+	_, _ = composePart.Write([]byte("compose attachment"))
+	_ = composeWriter.Close()
+	composeReq, _ := http.NewRequest(http.MethodPost, base+"/api/mail/attachments", &composeBody)
+	composeReq.Header.Set("Content-Type", composeWriter.FormDataContentType())
+	composeReq.Header.Set("X-CSRF-Token", boot.CSRF)
+	resp, err = client.Do(composeReq)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resp.StatusCode != http.StatusCreated {
+		data, _ := io.ReadAll(resp.Body)
+		t.Fatalf("compose upload status = %d body=%s", resp.StatusCode, data)
+	}
+	var composeAttachment store.ComposeAttachment
+	decodeResponse(t, resp, &composeAttachment)
+	if composeAttachment.Filename != "note.txt" {
+		t.Fatalf("unexpected compose attachment %+v", composeAttachment)
+	}
+	resp = doJSON(t, client, base+"/api/mail/attachments/"+strconv.FormatInt(composeAttachment.ID, 10), http.MethodDelete, nil, boot.CSRF)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("compose delete status = %d", resp.StatusCode)
+	}
+	resp.Body.Close()
 	resp = upload("payload.exe")
 	if resp.StatusCode != http.StatusUnprocessableEntity {
 		data, _ := io.ReadAll(resp.Body)

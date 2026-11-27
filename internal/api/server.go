@@ -148,6 +148,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/mail/messages/{id}/classify", s.authed(s.handleMailClassify))
 	mux.HandleFunc("GET /api/mail/attachments/{id}", s.authed(s.handleMailAttachment))
 	mux.HandleFunc("POST /api/mail/reply", s.authed(s.handleMailReply))
+	mux.HandleFunc("POST /api/mail/attachments", s.authed(s.handleUploadComposeAttachment))
+	mux.HandleFunc("DELETE /api/mail/attachments/{attachmentID}", s.authed(s.handleDeleteComposeAttachment))
 	mux.HandleFunc("POST /api/mail/compose", s.authed(s.handleMailCompose))
 
 	mux.HandleFunc("GET /api/oauth/google/config", s.authed(s.handleGoogleOAuthConfig))

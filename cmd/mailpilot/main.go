@@ -95,6 +95,15 @@ func run(cfg config.Config) error {
 			logger.Info("demo data ready")
 		}
 	}
+	if paths, err := st.CleanupComposeAttachments(context.Background(), time.Now().Add(-24*time.Hour).UTC().Format(time.RFC3339Nano)); err != nil {
+		logger.Warn("compose attachment cleanup failed", "error", err)
+	} else {
+		for _, path := range paths {
+			if abs, err := dirs.SafeJoin(dirs.Root, path); err == nil {
+				_ = os.Remove(abs)
+			}
+		}
+	}
 	auth, err := security.NewAuth()
 	if err != nil {
 		return err

@@ -329,6 +329,7 @@ func (s *Server) handleMailReply(w http.ResponseWriter, r *http.Request) {
 		BodyHTML      string  `json:"body_html"`
 		BodyText      string  `json:"body_text"`
 		AttachmentIDs []int64 `json:"attachment_ids"`
+		UploadIDs     []int64 `json:"upload_ids"`
 	}
 	if err := decodeJSON(r, &in); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid_json", err.Error())
@@ -364,7 +365,7 @@ func (s *Server) handleMailReply(w http.ResponseWriter, r *http.Request) {
 	if inboundMessageID != "" {
 		refs = append(refs, inboundMessageID)
 	}
-	attachments, attachmentsJSON, attErr := s.loadMailAttachments(r.Context(), in.AttachmentIDs)
+	attachments, attachmentsJSON, attErr := s.loadMailAttachments(r.Context(), in.AttachmentIDs, in.UploadIDs)
 	if attErr != nil {
 		writeStoreError(w, attErr)
 		return
@@ -403,6 +404,7 @@ func (s *Server) handleMailReply(w http.ResponseWriter, r *http.Request) {
 	if threadID.Valid {
 		_, _ = s.deps.Store.Exec(r.Context(), `UPDATE mail_threads SET last_message_at=? WHERE id=?`, now, threadID.Int64)
 	}
+	s.deps.Store.MarkComposeAttachmentsUsed(r.Context(), in.UploadIDs)
 	s.deps.Store.IncrementUsage(r.Context(), accountID, "outbound")
 	s.deps.Store.Audit(r.Context(), "mail.replied", "inbound", in.MessageID, "{}")
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "accepted": result.Accepted, "message_id": messageID})
@@ -418,6 +420,7 @@ func (s *Server) handleMailCompose(w http.ResponseWriter, r *http.Request) {
 		ContactID     *int64  `json:"contact_id"`
 		CampaignID    *int64  `json:"campaign_id"`
 		AttachmentIDs []int64 `json:"attachment_ids"`
+		UploadIDs     []int64 `json:"upload_ids"`
 	}
 	if err := decodeJSON(r, &in); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid_json", err.Error())
@@ -443,7 +446,7 @@ func (s *Server) handleMailCompose(w http.ResponseWriter, r *http.Request) {
 		text += "\n\n--\n" + account.Signature
 		htmlBody += "<p>--<br>" + strings.ReplaceAll(html.EscapeString(account.Signature), "\n", "<br>") + "</p>"
 	}
-	attachments, attachmentsJSON, attErr := s.loadMailAttachments(r.Context(), in.AttachmentIDs)
+	attachments, attachmentsJSON, attErr := s.loadMailAttachments(r.Context(), in.AttachmentIDs, in.UploadIDs)
 	if attErr != nil {
 		writeStoreError(w, attErr)
 		return
@@ -476,6 +479,7 @@ func (s *Server) handleMailCompose(w http.ResponseWriter, r *http.Request) {
 		writeInternal(w, err)
 		return
 	}
+	s.deps.Store.MarkComposeAttachmentsUsed(r.Context(), in.UploadIDs)
 	s.deps.Store.IncrementUsage(r.Context(), in.AccountID, "outbound")
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "message_id": messageID})
 }

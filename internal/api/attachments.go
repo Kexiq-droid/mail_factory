@@ -301,15 +301,15 @@ func (s *Server) handleAttachmentLibrary(w http.ResponseWriter, r *http.Request)
 	writeJSON(w, http.StatusOK, items)
 }
 
-func (s *Server) loadMailAttachments(ctx context.Context, ids []int64) ([]mailer.Attachment, string, error) {
-	if len(ids) > 10 {
+func (s *Server) loadMailAttachments(ctx context.Context, templateIDs, uploadIDs []int64) ([]mailer.Attachment, string, error) {
+	if len(templateIDs)+len(uploadIDs) > 10 {
 		return nil, "", fmt.Errorf("%w: не более 10 вложений", store.ErrInvalid)
 	}
 	seen := map[int64]bool{}
-	out := make([]mailer.Attachment, 0, len(ids))
-	meta := make([]mailAttachmentMeta, 0, len(ids))
+	out := make([]mailer.Attachment, 0, len(templateIDs)+len(uploadIDs))
+	meta := make([]mailAttachmentMeta, 0, len(templateIDs)+len(uploadIDs))
 	var total int64
-	for _, id := range ids {
+	for _, id := range templateIDs {
 		if id <= 0 || seen[id] {
 			continue
 		}
@@ -336,9 +336,122 @@ func (s *Server) loadMailAttachments(ctx context.Context, ids []int64) ([]mailer
 		out = append(out, mailer.Attachment{Filename: attachment.Filename, ContentType: attachment.ContentType, Data: data})
 		meta = append(meta, mailAttachmentMeta{Filename: attachment.Filename, ContentType: attachment.ContentType, Size: int64(len(data))})
 	}
+	for _, id := range uploadIDs {
+		attachment, err := s.deps.Store.ComposeAttachment(ctx, id)
+		if err != nil {
+			return nil, "", fmt.Errorf("%w: вложение %d не найдено", store.ErrInvalid, id)
+		}
+		abs, err := s.deps.Dirs.SafeJoin(s.deps.Dirs.Root, attachment.StoragePath)
+		if err != nil {
+			return nil, "", fmt.Errorf("%w: некорректный путь вложения", store.ErrInvalid)
+		}
+		data, err := os.ReadFile(abs)
+		if err != nil {
+			return nil, "", fmt.Errorf("%w: файл вложения недоступен", store.ErrInvalid)
+		}
+		total += int64(len(data))
+		if total > maxTemplateAttachmentsSize {
+			return nil, "", fmt.Errorf("%w: суммарный размер вложений больше 40 МБ", store.ErrInvalid)
+		}
+		out = append(out, mailer.Attachment{Filename: attachment.Filename, ContentType: attachment.ContentType, Data: data})
+		meta = append(meta, mailAttachmentMeta{Filename: attachment.Filename, ContentType: attachment.ContentType, Size: int64(len(data))})
+	}
 	raw, err := json.Marshal(meta)
 	if err != nil {
 		return nil, "", err
 	}
 	return out, string(raw), nil
+}
+
+func (s *Server) handleUploadComposeAttachment(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, maxTemplateAttachmentSize+1<<20)
+	if err := r.ParseMultipartForm(2 << 20); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid_upload", "Не удалось прочитать файл.")
+		return
+	}
+	if r.MultipartForm != nil {
+		defer r.MultipartForm.RemoveAll()
+	}
+	file, header, err := r.FormFile("file")
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "file_required", "Выберите файл.")
+		return
+	}
+	defer file.Close()
+	if header.Size > maxTemplateAttachmentSize {
+		writeError(w, http.StatusRequestEntityTooLarge, "too_large", "Файл больше 25 МБ.")
+		return
+	}
+	name := safeTemplateFilename(header.Filename)
+	if name == "" {
+		writeError(w, http.StatusBadRequest, "invalid_filename", "Некорректное имя файла.")
+		return
+	}
+	ext := strings.ToLower(filepath.Ext(name))
+	if blockedAttachmentExtensions[ext] {
+		writeError(w, http.StatusUnprocessableEntity, "blocked_attachment", "Этот тип файла заблокирован.")
+		return
+	}
+	data, err := io.ReadAll(io.LimitReader(file, maxTemplateAttachmentSize+1))
+	if err != nil || len(data) == 0 || len(data) > maxTemplateAttachmentSize {
+		writeError(w, http.StatusBadRequest, "read_failed", "Не удалось прочитать файл.")
+		return
+	}
+	contentType := mime.TypeByExtension(ext)
+	if contentType == "" {
+		contentType = strings.TrimSpace(header.Header.Get("Content-Type"))
+		if parsed, _, err := mime.ParseMediaType(contentType); err == nil {
+			contentType = parsed
+		}
+	}
+	if contentType == "" || strings.HasPrefix(contentType, "text/html") || strings.HasPrefix(contentType, "image/svg") {
+		contentType = "application/octet-stream"
+	}
+	token, err := security.RandomToken(8)
+	if err != nil {
+		writeInternal(w, err)
+		return
+	}
+	rel := filepath.ToSlash(filepath.Join("attachments", "compose", token+"_"+name))
+	abs, err := s.deps.Dirs.SafeJoin(s.deps.Dirs.Root, rel)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "invalid_path", "Некорректное имя файла.")
+		return
+	}
+	if err := os.MkdirAll(filepath.Dir(abs), 0o700); err != nil {
+		writeInternal(w, err)
+		return
+	}
+	if err := os.WriteFile(abs, data, 0o600); err != nil {
+		writeInternal(w, err)
+		return
+	}
+	sum := sha256.Sum256(data)
+	attachment, err := s.deps.Store.CreateComposeAttachment(r.Context(), store.ComposeAttachment{
+		Filename: name, ContentType: contentType, Size: int64(len(data)),
+		StoragePath: rel, SHA256: hex.EncodeToString(sum[:]),
+	})
+	if err != nil {
+		_ = os.Remove(abs)
+		writeInternal(w, err)
+		return
+	}
+	writeJSON(w, http.StatusCreated, attachment)
+}
+
+func (s *Server) handleDeleteComposeAttachment(w http.ResponseWriter, r *http.Request) {
+	id, err := pathValueID(r, "attachmentID")
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "invalid_id", "Некорректный идентификатор вложения.")
+		return
+	}
+	path, err := s.deps.Store.DeleteComposeAttachment(r.Context(), id)
+	if err != nil {
+		writeStoreError(w, err)
+		return
+	}
+	if abs, err := s.deps.Dirs.SafeJoin(s.deps.Dirs.Root, path); err == nil {
+		_ = os.Remove(abs)
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 }
