@@ -62,7 +62,7 @@ type FlowNode = Node<FlowNodeData>
 
 const nodeMeta: Record<string, { label: string; icon: React.ComponentType<{ className?: string }>; color: string; config: string }> = {
   start: { label: 'Начало', icon: Play, color: 'text-success', config: '{}' },
-  send_email: { label: 'Отправить письмо', icon: Mail, color: 'text-accent', config: '{"template_id":0}' },
+  send_email: { label: 'Отправить письмо', icon: Mail, color: 'text-accent', config: '{"template_id":0,"ab_template_id":0,"ab_split":50}' },
   ai_generate: { label: 'ИИ-черновик', icon: Sparkles, color: 'text-info', config: '{}' },
   wait: { label: 'Ожидание', icon: Clock3, color: 'text-warning', config: '{"days":3}' },
   check_reply: { label: 'Проверка ответа', icon: MessageSquareReply, color: 'text-info', config: '{}' },
@@ -81,7 +81,7 @@ function FlowNodeCard({ data, selected }: NodeProps<FlowNode>) {
   try {
     const config = JSON.parse(data.configJson) as Record<string, unknown>
     if (data.nodeType === 'wait') summary = `${config.days ?? 0} дн.`
-    if (data.nodeType === 'send_email') summary = config.template_id ? `шаблон #${config.template_id}` : 'шаблон не выбран'
+    if (data.nodeType === 'send_email') summary = config.ab_template_id ? `A/B #${config.template_id} / #${config.ab_template_id}` : config.template_id ? `шаблон #${config.template_id}` : 'шаблон не выбран'
     if (data.nodeType === 'condition') summary = `${config.field ?? ''} ${config.operator ?? ''} ${config.value ?? ''}`
     if (data.nodeType === 'add_tag') summary = String(config.tag ?? '')
     if (data.nodeType === 'change_status') summary = String(config.status_slug ?? '')
@@ -318,15 +318,31 @@ export function WorkflowsPage() {
                         <Field label="Название"><Input value={selectedNode.data.label} onChange={(event) => patchSelected({ label: event.target.value })} /></Field>
                         <div className="text-[10px] text-faint">{selectedNode.data.nodeType}</div>
                         {selectedNode.data.nodeType === 'send_email' ? (
-                          <Field label="Шаблон">
-                            <NativeSelect
-                              value={String(selectedConfig?.template_id ?? 0)}
-                              onChange={(event) => patchSelected({ configJson: JSON.stringify({ ...selectedConfig, template_id: Number(event.target.value) }) })}
-                            >
-                              <option value="0">Не выбран</option>
-                              {templates.data?.map((template) => <option key={template.id} value={template.id}>{template.name}</option>)}
-                            </NativeSelect>
-                          </Field>
+                          <div className="space-y-2">
+                            <Field label="Шаблон A">
+                              <NativeSelect
+                                value={String(selectedConfig?.template_id ?? 0)}
+                                onChange={(event) => patchSelected({ configJson: JSON.stringify({ ...selectedConfig, template_id: Number(event.target.value) }) })}
+                              >
+                                <option value="0">Не выбран</option>
+                                {templates.data?.map((template) => <option key={template.id} value={template.id}>{template.name}</option>)}
+                              </NativeSelect>
+                            </Field>
+                            <Field label="A/B шаблон B" hint="Оставьте 0, чтобы отключить A/B">
+                              <NativeSelect
+                                value={String(selectedConfig?.ab_template_id ?? 0)}
+                                onChange={(event) => patchSelected({ configJson: JSON.stringify({ ...selectedConfig, ab_template_id: Number(event.target.value), ab_split: Number(selectedConfig?.ab_split ?? 50) }) })}
+                              >
+                                <option value="0">Без A/B</option>
+                                {templates.data?.filter((template) => template.id !== Number(selectedConfig?.template_id ?? 0)).map((template) => <option key={template.id} value={template.id}>{template.name}</option>)}
+                              </NativeSelect>
+                            </Field>
+                            {Number(selectedConfig?.ab_template_id ?? 0) > 0 ? (
+                              <Field label="Доля A, %" hint="1–99; распределение детерминированное по контакту">
+                                <Input type="number" min={1} max={99} value={Number(selectedConfig?.ab_split ?? 50)} onChange={(event) => patchSelected({ configJson: JSON.stringify({ ...selectedConfig, ab_split: Math.max(1, Math.min(99, Number(event.target.value))) }) })} />
+                              </Field>
+                            ) : null}
+                          </div>
                         ) : null}
                         {selectedNode.data.nodeType === 'wait' ? (
                           <Field label="Дней ожидания">

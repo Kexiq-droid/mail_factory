@@ -113,6 +113,34 @@ export function AnalyticsPage() {
             </div>
           </Card>
 
+          {data.ab?.length ? (
+            <Card className="overflow-hidden">
+              <CardHeader>
+                <div>
+                  <CardTitle>A/B варианты</CardTitle>
+                  <p className="mt-0.5 text-[11px] text-muted">Сравнение отправок по вариантам первого отправленного письма</p>
+                </div>
+                <Badge variant="outline">{data.ab.length}</Badge>
+              </CardHeader>
+              <table className="w-full">
+                <thead><tr className="border-b border-line bg-elevated/50 text-left text-[9px] uppercase tracking-wide text-faint">
+                  {['Вариант', 'Отправлено', 'Ответы', 'Положительные', 'Reply rate'].map((header) => <th key={header} className="px-3 py-2">{header}</th>)}
+                </tr></thead>
+                <tbody>
+                  {data.ab.map((item) => (
+                    <tr key={item.variant} className="border-b border-line/60 last:border-0">
+                      <td className="px-3 py-2"><Badge variant={item.variant === 'A' ? 'info' : 'warning'}>{item.variant}</Badge></td>
+                      <td className="numeric px-3 py-2 text-[11px]">{num(item.sent)}</td>
+                      <td className="numeric px-3 py-2 text-[11px]">{num(item.replies)}</td>
+                      <td className="numeric px-3 py-2 text-[11px] text-success">{num(item.positive)}</td>
+                      <td className="numeric px-3 py-2 text-[11px]">{pct(item.reply_rate)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Card>
+          ) : null}
+
           <div className="grid gap-4 xl:grid-cols-2">
             <Card className="overflow-hidden">
               <CardHeader><CardTitle>Эффективность аккаунтов</CardTitle></CardHeader>
