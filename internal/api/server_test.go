@@ -313,6 +313,49 @@ func TestLaunchAuthCSRFAndHostProtection(t *testing.T) {
 	if suppressed != 1 {
 		t.Fatalf("unsubscribe did not add suppression (%d)", suppressed)
 	}
+	var accountID int64
+	if err := st.QueryRow(context.Background(), `SELECT id FROM email_accounts LIMIT 1`).Scan(&accountID); err != nil {
+		t.Fatal(err)
+	}
+	messageID, _, err := st.EnqueueOutbound(context.Background(), store.EnqueueMessage{
+		IdempotencyKey: "tracking-test", AccountID: accountID, Kind: "campaign",
+		ToEmail: "client@example.ru", FromEmail: "sender@example.ru", Subject: "Tracking",
+		BodyHTML: `<p><a href="https://example.com/page">link</a></p>`,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	openToken, err := st.CreateTrackingToken(context.Background(), messageID, "open", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	clickToken, err := st.CreateTrackingToken(context.Background(), messageID, "click", "https://example.com/page")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp, err = client.Get(base + "/t/o/" + openToken)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resp.StatusCode != http.StatusOK || !strings.HasPrefix(resp.Header.Get("Content-Type"), "image/gif") {
+		t.Fatalf("tracking pixel status=%d type=%s", resp.StatusCode, resp.Header.Get("Content-Type"))
+	}
+	resp.Body.Close()
+	resp, err = client.Get(base + "/t/c/" + clickToken)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resp.StatusCode != http.StatusFound || resp.Header.Get("Location") != "https://example.com/page" {
+		t.Fatalf("tracking redirect status=%d location=%s", resp.StatusCode, resp.Header.Get("Location"))
+	}
+	resp.Body.Close()
+	var tracked int
+	if err := st.QueryRow(context.Background(), `SELECT COUNT(*) FROM tracking_events WHERE message_id=?`, messageID).Scan(&tracked); err != nil {
+		t.Fatal(err)
+	}
+	if tracked != 2 {
+		t.Fatalf("expected two tracking events, got %d", tracked)
+	}
 	resp = upload("payload.exe")
 	if resp.StatusCode != http.StatusUnprocessableEntity {
 		data, _ := io.ReadAll(resp.Body)

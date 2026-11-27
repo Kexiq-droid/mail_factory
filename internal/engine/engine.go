@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -509,6 +510,7 @@ func (e *Engine) executeSend(ctx context.Context, item store.DueCampaignContact,
 			e.setError(err)
 			return
 		}
+		_ = e.applyTracking(ctx, msgID, r.HTML)
 		_ = e.store.SetCampaignContactState(ctx, item.CampaignID, item.ContactID, "waiting_send", node.Key, "", "", strconv.FormatInt(msgID, 10))
 		return
 	}
@@ -547,6 +549,7 @@ func (e *Engine) executeSend(ctx context.Context, item store.DueCampaignContact,
 		e.setError(err)
 		return
 	}
+	_ = e.applyTracking(ctx, msgID, rendered.HTML)
 	_ = e.store.SetCampaignContactState(ctx, item.CampaignID, item.ContactID, "waiting_send", node.Key, "", "", strconv.FormatInt(msgID, 10))
 }
 
@@ -630,6 +633,42 @@ func loadQueuedAttachments(dataDir, raw string) ([]mailer.Attachment, error) {
 	return out, nil
 }
 
+var trackingHrefRe = regexp.MustCompile(`href="(https?://[^"]+)"`)
+
+func (e *Engine) applyTracking(ctx context.Context, messageID int64, body string) string {
+	if !e.store.TrackingEnabled(ctx) {
+		return body
+	}
+	base := e.store.TrackingBaseURL(ctx)
+	if base == "" || (!strings.HasPrefix(base, "https://") && !strings.HasPrefix(base, "http://127.0.0.1") && !strings.HasPrefix(base, "http://localhost")) {
+		return body
+	}
+	openToken, err := e.store.CreateTrackingToken(ctx, messageID, "open", "")
+	if err != nil {
+		return body
+	}
+	body = trackingHrefRe.ReplaceAllStringFunc(body, func(match string) string {
+		parts := trackingHrefRe.FindStringSubmatch(match)
+		if len(parts) < 2 {
+			return match
+		}
+		target := parts[1]
+		if strings.Contains(target, "/u/") || strings.Contains(target, "/t/") || len(target) > 2000 {
+			return match
+		}
+		clickToken, err := e.store.CreateTrackingToken(ctx, messageID, "click", target)
+		if err != nil {
+			return match
+		}
+		return `href="` + base + "/t/c/" + clickToken + `"`
+	})
+	body += `<img src="` + base + "/t/o/" + openToken + `" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0" />`
+	if err := e.store.UpdateOutboundBody(ctx, messageID, body); err != nil {
+		return body
+	}
+	return body
+}
+
 func (e *Engine) unsubscribeHeaders(ctx context.Context, campaign *store.Campaign, contact *store.Contact) (string, error) {
 	base := e.store.UnsubscribeBaseURL(ctx)
 	if base == "" {
@@ -691,6 +730,7 @@ func (e *Engine) sendAIDraft(ctx context.Context, item store.DueCampaignContact,
 		e.setError(err)
 		return
 	}
+	bodyHTML = e.applyTracking(ctx, msgID, bodyHTML)
 	_ = e.store.MarkAIDraftUsed(ctx, draft.ID)
 	_ = e.store.SetCampaignContactState(ctx, item.CampaignID, item.ContactID, "waiting_send", node.Key, "", "", strconv.FormatInt(msgID, 10))
 }

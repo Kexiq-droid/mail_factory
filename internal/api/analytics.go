@@ -56,7 +56,11 @@ type analyticsData struct {
 	Accounts  []accountAnalytics  `json:"accounts"`
 	Templates []templateAnalytics `json:"templates"`
 	AB        []abAnalytics       `json:"ab"`
-	AI        struct {
+	Tracking  struct {
+		Opens  int `json:"opens"`
+		Clicks int `json:"clicks"`
+	} `json:"tracking"`
+	AI struct {
 		Requests         int      `json:"requests"`
 		PromptTokens     int      `json:"prompt_tokens"`
 		CompletionTokens int      `json:"completion_tokens"`
@@ -165,6 +169,8 @@ func (s *Server) analytics(ctxOrg context.Context, r *http.Request) (*analyticsD
 		}
 		_ = abRows.Close()
 	}
+
+	out.Tracking.Opens, out.Tracking.Clicks = s.deps.Store.TrackingTotals(ctxOrg, fromS, toS)
 
 	var promptTokens, completionTokens int
 	_ = s.deps.Store.QueryRow(ctxOrg, `SELECT COUNT(*),COALESCE(SUM(prompt_tokens),0),COALESCE(SUM(completion_tokens),0),COALESCE(SUM(cost_usd),0)

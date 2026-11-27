@@ -88,6 +88,8 @@ func (s *Server) Handler() http.Handler {
 
 	mux.HandleFunc("GET /u/{token}", s.handleUnsubscribePage)
 	mux.HandleFunc("POST /u/{token}", s.handleUnsubscribePage)
+	mux.HandleFunc("GET /t/o/{token}", s.handleTrackingOpen)
+	mux.HandleFunc("GET /t/c/{token}", s.handleTrackingClick)
 
 	mux.HandleFunc("GET /api/dashboard", s.authed(s.handleDashboard))
 	mux.HandleFunc("GET /api/analytics", s.authed(s.handleAnalytics))
@@ -249,7 +251,7 @@ func (s *Server) middleware(next http.Handler) http.Handler {
 			http.Error(w, "loopback only", http.StatusForbidden)
 			return
 		}
-		publicUnsubscribe := strings.HasPrefix(r.URL.Path, "/u/")
+		publicUnsubscribe := strings.HasPrefix(r.URL.Path, "/u/") || strings.HasPrefix(r.URL.Path, "/t/")
 		if !publicUnsubscribe && !security.ValidateHost(r, s.deps.Host) {
 			http.Error(w, "invalid host", http.StatusForbidden)
 			return
@@ -502,7 +504,7 @@ func (s *Server) handleSaveSettings(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusBadRequest, "setting_not_allowed", "Настройка не может быть изменена через этот endpoint: "+k)
 			return
 		}
-		if k == "unsubscribe.public_base_url" && strings.TrimSpace(values[k]) != "" {
+		if (k == "unsubscribe.public_base_url" || k == "tracking.public_base_url") && strings.TrimSpace(values[k]) != "" {
 			u, err := url.Parse(strings.TrimSpace(values[k]))
 			if err != nil {
 				writeError(w, http.StatusBadRequest, "invalid_public_url", "Некорректный публичный URL отписки.")
