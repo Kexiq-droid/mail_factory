@@ -1,0 +1,39 @@
+# Changelog
+
+All notable changes to this local build.
+
+## [0.1.0-dev] — 2026-11-27
+
+### Added
+
+- Local-first Go + React application shell with embedded SPA.
+- SQLite schema, migrations, WAL, FTS5 contact/mail search, backups.
+- Secure loopback launch: one-time token, session cookie, CSRF, Host/Origin checks, CSP.
+- CRM: contacts, companies, statuses, tags, custom fields, permissions, suppression, timeline, saved views.
+- Excel/XLS/CSV import wizard with auto header mapping, duplicate modes and error reporting.
+- SMTP TLS/STARTTLS adapter and MIME builder; local TLS SMTP integration test.
+- IMAP sync, MIME parsing, inbound attachments, threading, reply detection, deterministic classification.
+- Three-pane mail client with reply/compose and manual classification.
+- Template editor with variables, versions, preview and missing-variable blocking.
+- Persistent campaign queue with idempotency, leases, limits, work windows and DeliveryUnknown handling.
+- React Flow workflow editor with acyclic validation.
+- Deliverability DNS checks and explainable Account Health Score.
+- AI provider manager, prompt library, knowledge base, encrypted keys, usage/cost.
+- Dashboard, analytics, CSV/XLSX export.
+- Scheduler with manual tasks.
+- In-app, Telegram and email notification channels.
+- Manual/scheduled backups with secret stripping and staged restore.
+- Windows GUI build, icon, manifest, portable zip; macOS build scripts and CI.
+- Documentation suite and Playwright smoke test.
+
+### Fixed during development
+
+- DPAPI key material was returned from freed memory.
+- `waiting_send` contacts were excluded from the engine due query.
+- AI provider SQL used `monthly_budget` instead of `monthly_budget_usd`.
+- Analytics returned null model arrays.
+- Scheduler local date keys were off by one in UTC+ time zones.
+
+### Known limitations
+
+See `docs/KNOWN_ISSUES.md`: Gmail OAuth, live provider/IMAP verification, outbound attachments, A/B testing, AI campaign execution, public unsubscribe service, tracking module, macOS signing and 10k load proof.

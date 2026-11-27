@@ -1,0 +1,84 @@
+# Testing
+
+## Commands
+
+```powershell
+# Backend
+$env:Path = (Resolve-Path '.tools\go\bin').Path + ';' + $env:Path
+go test ./...
+go vet ./...
+
+# Frontend unit
+cd frontend
+& 'D:\Programs\npm.cmd' run test
+& 'D:\Programs\npm.cmd' run lint
+
+# E2E (starts a fresh app process and uses Edge)
+powershell -ExecutionPolicy Bypass -File scripts\run-e2e.ps1
+
+# Builds
+powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.0-dev
+```
+
+## What is automated
+
+### Go tests
+
+| Area | Test | Evidence |
+|---|---|---|
+| Email normalization | `internal/store/validation_test.go` | dots/plus preserved; display names and malformed addresses rejected |
+| Template variables/defaults | same | missing variable reporting, default syntax |
+| HTML sanitization | same | script/javascript/onclick removed |
+| Workflow validation | same | valid graph, cycle, missing edge |
+| SMTP/MIME | `internal/mailer/smtp_test.go` | MIME headers/attachments; real TLS SMTP handshake/send against in-process server |
+| Import | `internal/importer/parse_test.go`, `service_test.go` | XLSX/CP1251 CSV, header detection, invalid rows, duplicate update mode, permission not granted |
+| Campaign engine | `internal/engine/engine_test.go` | persistent enqueue, fake sender, accepted state, one message, completed campaign, reply-safe state |
+| API security | `internal/api/server_test.go` | one-time launch, session, CSRF, bad Origin, bad Host, contact create |
+| AI client | `internal/ai/ai_test.go` | OpenAI-compatible request/response, prompt rendering |
+| Backup | `internal/backup/service_test.go` | zip archive, DB snapshot, encrypted secret removed, attachment directory |
+| Mail parsing | `internal/mailservice/service_test.go` | MIME text/attachment, sanitization, unsubscribe class, not-interested class |
+
+### Frontend
+
+- Vitest: formatting, initials, date handling, class merge, spreadsheet-injection helper.
+- TypeScript strict: `tsc --noEmit`.
+- Playwright smoke: one-time launch, onboarding skip, dashboard, contact creation, command palette, theme switch, navigation across all sections, no browser errors.
+- Playwright runs on Microsoft Edge with a freshly built executable and a temporary data directory.
+
+### Actual results in this environment
+
+- `go test ./...` — pass (see `PROGRESS.md` for timestamp).
+- `go vet ./...` — pass.
+- `npm run lint` — pass.
+- `npm run test` — 6 tests pass.
+- `scripts/run-e2e.ps1` — 1 end-to-end test passes.
+- Windows GUI build — produced successfully with icon/manifest.
+- `scripts/build.ps1` — verified later in release pass.
+- macOS build — **not executed** on Windows; CI configuration prepared.
+
+## What is intentionally not tested
+
+- Real provider SMTP/IMAP with credentials.
+- Live Telegram bot or paid AI provider.
+- 10,000-contact / 100,000-event load and memory ceilings.
+- macOS app bundle, signing and notarization.
+- Windows Authenticode signing.
+- External HTTPS tracking service.
+
+## Test data rules
+
+- No real commercial email is sent.
+- SMTP tests use an in-process TLS server and a generated certificate.
+- Import tests use synthetic contacts.
+- Playwright creates a synthetic contact with a timestamped address.
+- The test data directory is removed on each E2E run and is outside the user's real data directory.
+
+## Release gate
+
+Do not claim `RELEASE_READY` until:
+
+1. Live provider smoke tests are performed with user-approved credentials.
+2. IMAP sync is exercised against a TLS test server or live account.
+3. 10k/100k performance measurements are recorded.
+4. macOS builds and signing are verified.
+5. The known critical gaps in `KNOWN_ISSUES.md` are closed.

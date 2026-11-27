@@ -1,0 +1,114 @@
+# Progress
+
+Last updated: 2026-11-27 (Asia/Bangkok)
+Release status: **CORE_READY** — not `RELEASE_READY`; see `KNOWN_ISSUES.md`.
+
+## Current stage
+
+Phase 8 (release preparation) is in progress. Foundation, CRM, email core, campaign engine, deliverability, AI, analytics, scheduler, notifications and backup are implemented. The remaining work is external verification, platform signing, performance proof and a small set of completeness items.
+
+## Completed
+
+### Foundation
+
+- Portable Go 1.27.4 toolchain installed under `.tools/` (not required by end users).
+- Go module, package layout, embedded SPA, Vite production build.
+- SQLite WAL with foreign keys, busy timeout, versioned migrations, quick integrity check, `VACUUM INTO` snapshots.
+- Data directories for Windows/macOS/Linux, restrictive permissions.
+- Loopback-only ephemeral HTTP server, single-instance lock, automatic browser launch.
+- One-time launch token, HttpOnly SameSite=Strict session, CSRF header, Host/Origin validation, DNS-rebinding rejection, CSP/security headers.
+- Structured rotating logs, audit trail, graceful shutdown, shutdown API/UI.
+- SSE events, browser presence heartbeat, automatic safe pause after all tabs close, explicit resume.
+- Windows resource icon/manifest, hidden-console production build.
+
+### CRM
+
+- Contact/company CRUD, statuses, tags, custom fields, permissions, saved views API.
+- Excel/XLS/CSV import, RU/EN header detection, mapping, duplicate modes, custom fields, error report.
+- Import always sets permission unknown.
+- Suppression list with audited manual removal.
+- Contact table (TanStack), Kanban, detail drawer, timeline, bulk actions, CSV export.
+- FTS5 contact search with triggers.
+
+### Email
+
+- SMTP TLS and STARTTLS adapter, stable Message-ID, MIME alternative/attachments builder.
+- Gmail/Yandex/Mail.ru presets and custom SMTP/IMAP.
+- DPAPI secret vault on Windows; keyfile fallback elsewhere.
+- Account CRUD, limits, work schedule, test connection, explicit test email.
+- IMAP fetch with UIDVALIDITY reset and bounded first sync.
+- MIME parser, sanitization, inbound attachment storage, reply matching, auto-reply/bounce detection, deterministic classification.
+- Three-pane inbox, reply/compose, read/archive/delete, manual classification, attachment download.
+
+### Campaigns
+
+- Templates with variable validation, defaults, versions, Tiptap editor and real-contact preview.
+- Campaign CRUD, audience/account selection, start/pause/resume/cancel/duplicate/archive.
+- Campaign version snapshot and frozen template versions.
+- React Flow workflow builder with validation: one start, end required, no cycles, no unreachable/dead-end nodes.
+- Persistent outbound queue with unique idempotency key, lease, attempts, stable Message-ID, work windows, min interval, global/account limits, warmup caps.
+- DeliveryUnknown manual resolution (accept/retry/cancel).
+- Reply cancels pending messages and stops sequence.
+- Engine test verifies accepted send, single message, completed campaign.
+
+### Deliverability/AI/analytics
+
+- SPF/DMARC/MX/DKIM-known-selector checks.
+- Explainable Account Health Score and snapshots.
+- AI providers (OpenAI-compatible), prompts, knowledge base, generation, usage/cost, limits, encrypted keys, prompt-injection guard.
+- Dashboard and analytics endpoints from real data; CSV/XLSX export.
+- Scheduler month view and manual tasks.
+- In-app notifications, Telegram/email channels, dispatcher.
+- Manual/automatic backup, secret stripping, staged restore, retention.
+
+### Release
+
+- Windows portable build script and verified artifact: `dist/MailPilot-0.1.0-dev-windows-x64-portable.zip`.
+- macOS build script + iconset + CI matrix prepared.
+- Go/API/unit/backup tests, frontend Vitest, Playwright E2E.
+- Documentation suite and screenshots.
+
+## Verification actually performed
+
+| Check | Result |
+|---|---|
+| `go test ./...` | pass (all packages) |
+| `go vet ./...` | pass |
+| `go fmt ./...` | applied, no remaining formatting changes |
+| `npm run lint` (tsc strict) | pass |
+| `npm run test` (Vitest) | 6 tests pass |
+| Playwright E2E | 1 smoke test passes: onboarding, contact creation, palette, theme, all routes, no browser errors |
+| Windows frontend + Go build | pass |
+| Windows GUI build with icon/manifest | pass |
+| Windows portable zip | pass (`dist/MailPilot-0.1.0-dev-windows-x64-portable.zip`) |
+| Production exe smoke | started from `dist`, `/api/health` returned `status=ok`, version `0.1.0-dev` |
+| Backup sanitization test | pass |
+| Local TLS SMTP send test | pass |
+| Real SMTP/IMAP provider test | not performed (no credentials; policy) |
+| macOS build | not performed (Windows host) |
+| Code signing/notarization | not performed (no certificates) |
+| 10k/100k load test | not performed |
+
+Final Windows artifacts at verification time:
+
+```
+portable zip : f98cab7a6878f13b6097cb9023b8e0fed0e0e6834d56912f8edbe5e6d7f151ba
+MailPilot.exe: b4d5bde8997a52755e1fbd32650e0968ce92c7faa12dea8dd9dbf28207d3158a
+```
+
+Hashes change whenever the frontend bundle or Go code changes; always use the current `dist/*.sha256` file, not this snapshot, for distribution.
+
+
+## Current known limitations
+
+See `docs/KNOWN_ISSUES.md`. The most important are Gmail OAuth, untested live providers/IMAP, outbound attachments, A/B testing, AI campaign execution, public unsubscribe link, tracking, macOS signing and 10k performance proof.
+
+## Next concrete action
+
+1. Run `go test ./...`, `go vet ./...`, frontend lint/tests and `scripts/run-e2e.ps1` again after the final doc/build changes.
+2. Rebuild `dist/`.
+3. Implement Gmail OAuth + minimal-scope adapter (P0).
+4. Add IMAP TLS integration test (P0).
+5. Run 10k import/100k event performance test and record numbers (P0).
+6. Execute macOS build on a Mac runner; sign/notarize if credentials are available.
+7. Perform user-approved live SMTP/IMAP smoke tests with two test accounts.

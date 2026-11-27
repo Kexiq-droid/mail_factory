@@ -1,0 +1,60 @@
+# Known Issues
+
+This file is deliberately blunt. Items are not hidden behind “future enhancement” language.
+
+## Critical / release-blocking
+
+1. **Gmail OAuth is not implemented.** The OAuth option is blocked with an explicit error. Gmail app-password support exists only through the generic SMTP/IMAP path and is unverified.
+2. **No live provider verification.** Gmail, Yandex and Mail.ru were not tested with real accounts in development. Generic SMTP was tested with a local TLS fake; IMAP sync was not exercised against a real IMAP server.
+3. **No 10k/100k performance proof.** Schema/indexes are designed for it, but no load test was run. Import loops per contact and may be slow at 10k.
+4. **macOS build untested.** Scripts and CI config exist; no macOS host was available. Signing/notarization not performed.
+5. **Windows build is unsigned.** SmartScreen warning is expected.
+6. **Outbound attachments are not implemented.** Inbound attachments are stored/served; replies/compose send text/HTML only.
+7. **A/B testing is not implemented.**
+8. **AI campaign node is a manual-review placeholder.** It does not auto-generate/send inside a running campaign.
+9. **Public unsubscribe link service is absent.** Campaigns legally requiring a working unsubscribe URL must not be launched. Opt-out by reply is supported.
+10. **Tracking module is absent.** No open/click data is fabricated; schema only.
+
+## High
+
+11. **macOS Keychain not implemented**; non-Windows uses a file key with restricted permissions.
+12. **IMAP sync folder scope is INBOX only.** Sent/drafts/archive/spam flags are local only. UIDVALIDITY reset is implemented but not integration-tested.
+13. **DeliveryUnknown reconciliation with Sent folder/provider confirmation is not implemented.** A manual accept/retry/cancel decision is available.
+14. **Campaign pause/resume nuance:** pending scheduled messages are rescheduled and preserved, but a message already in `sending` at pause time can still complete. The engine cannot recall an SMTP transaction.
+15. **Import is synchronous** and per-row; UI remains responsive via async fetch but a 10k import may take long. No cancellation.
+16. **Custom-field editing for companies is partial**; contact custom fields are supported in the form, company custom fields only through data/API.
+17. **Saved views are API-only**; no management UI yet.
+18. **No campaign test send in wizard**; test email exists on the account page.
+19. **AI prompt generation does not enforce structured output** across all prompt types; drafts are free text.
+20. **Telegram channel was not tested with a live bot.** Token validation, event filtering, retry attempts and test endpoint are implemented.
+
+## Medium
+
+21. Bundle is ~2 MB JS (600 KB gzip); code splitting is pending.
+22. React Flow canvas fit-to-view makes a long horizontal sequence small on laptop screens.
+23. Some form labels are visual rather than programmatically associated (`htmlFor`); screen-reader audit pending.
+24. Campaign wizard contact selection beyond first 200 requires “all available”; advanced segment builder missing.
+25. Analytics average response time query may include approximate campaign/contact joins for template performance.
+26. Scheduler uses browser-local date arithmetic for the grid plus the selected account timezone for item placement; DST edge cases need tests.
+27. Backup restore leaves old attachment files in place; it copies restored files but does not delete extras. No silent data loss, but stale files can remain.
+28. Auto-backup timer starts after app launch; first automatic backup may be delayed by 30 minutes.
+29. OAuth state table exists but no flow; dead schema until implemented.
+30. Email HTML preview allows inline styles but the sanitizer strips `style` attributes; some real emails may look simpler than the original.
+31. No mbox/EML export for a single message; raw `.eml` is stored internally.
+32. No keyboard shortcut customization.
+
+## Low
+
+33. App icon assets are generated; Windows icon embedding is committed as `.syso`. macOS `.icns` is generated but bundle build uses `iconutil` when available.
+34. Demo mode only isolates the data directory; it does not seed mock campaigns or mock sending.
+35. Frontend uses a few native `confirm` dialogs; visual design is inconsistent there.
+36. No auto-update mechanism.
+37. No crash reporting/telemetry (intentional).
+
+## Fixed in this build
+
+- DPAPI returned a freed-memory slice; fixed by copying before `LocalFree`.
+- Campaign due query omitted `waiting_send`, causing sequences to stall.
+- AI provider SQL referenced a non-existent `monthly_budget` column.
+- Analytics returned `null` model arrays causing a frontend crash.
+- Scheduler date keys were off by one in positive UTC offsets.

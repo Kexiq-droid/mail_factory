@@ -1,0 +1,145 @@
+# User Guide
+
+## First launch
+
+1. Double-click `MailPilot.exe` (Windows) or `MailPilot.app` (macOS).
+2. The app starts a local server and opens your browser automatically.
+3. Complete or skip onboarding. Optional steps can be done later.
+
+Data is stored in:
+
+- Windows: `%LOCALAPPDATA%\MailPilot\`
+- macOS: `~/Library/Application Support/MailPilot/`
+
+The browser URL contains a one-time launch token. If the session expires, close the tab and launch MailPilot again.
+
+## Theme
+
+Open the theme menu in the top right: light, dark or system. The choice is remembered. Settings also expose the same choice.
+
+## Connect a mail account
+
+1. Go to **Аккаунты → Подключить аккаунт**.
+2. Choose Gmail, Yandex, Mail.ru or generic SMTP/IMAP.
+3. For most providers use an app password, not your normal password.
+4. TLS is mandatory. Do not disable certificate checks.
+5. Click **Проверить**. This tests SMTP and IMAP without sending mail.
+6. Only after a successful check use **Тест** to send a real test message to an address you control. This requires explicit confirmation and counts toward limits.
+
+Gmail OAuth is not available in this build. The UI will refuse it; use an app password only if Google permits it for your account.
+
+## Import contacts
+
+1. Open **Контакты → Импорт Excel**.
+2. Choose XLSX, XLS or CSV (up to 25 MB).
+3. Select the sheet and confirm the detected header row.
+4. Map columns to fields. Unknown columns can become custom fields.
+5. Choose duplicate behavior: skip, update or fill missing.
+6. Review the result and errors.
+
+Imported contacts have permission status **«Не подтверждено»**. They will not be used in campaigns until you record a lawful basis in the contact card or via bulk **Подтвердить разрешение**.
+
+## Contacts and companies
+
+- Table view: search, status/permission filters, pagination, bulk actions, CSV export.
+- Kanban view: grouped by status.
+- A contact card contains permission basis, tags, custom fields, history and company.
+- Suppression is global. Deleting/archiving a contact does not remove a suppression.
+
+## Templates
+
+1. **Шаблоны → Новый шаблон**.
+2. Write a subject and HTML body.
+3. Insert variables such as `{{first_name}}`, `{{company_name}}`, `{{industry}}`.
+4. Use a default with `{{city|ваш город}}` if needed.
+5. Save a new version, then preview on a real contact.
+6. Missing variables block sending until fixed or defaulted.
+
+The template editor stores every save as a new version. A running campaign freezes the template version used when it starts.
+
+## Campaigns
+
+1. **Кампании → Новая кампания**.
+2. Name the campaign.
+3. Choose an existing workflow or create a simple sequence with a template and optional follow-up.
+4. Audience: all currently available contacts or a manual selection.
+5. Choose one or more connected accounts.
+6. Review and create; optionally start immediately.
+
+Before starting, the app checks contacts, accounts, workflow validity and freezes versions. If accounts are unverified/paused, the campaign is created but paused.
+
+Controls: start, pause, resume, cancel, duplicate, archive. Pausing preserves pending queue entries; cancel and reply stop them.
+
+### Workflow builder
+
+- Drag nodes onto the canvas, connect right handle to left handle.
+- Supported nodes: start, send email, AI draft placeholder, wait, check reply, condition, change status, add tag, notify, manual approval, end.
+- Invalid graphs are rejected: cycles, missing start/end, unreachable nodes, missing outgoing edges.
+- Edges can carry a `branch` condition (`true`/`false`) for condition nodes via `condition_json`.
+- AI nodes pause for manual review; they do not auto-send.
+
+## Mail
+
+- **Синхронизировать** fetches new INBOX messages for connected accounts.
+- Three panes: accounts/folders, message list, message view.
+- External images are blocked by default.
+- Read, archive, delete (soft), classify, and reply from the message view.
+- Replies are explicit: nothing is sent automatically.
+- Incoming human replies stop the corresponding campaign sequence.
+- Unsubscribe/not-spam language creates a suppression.
+
+## Deliverability
+
+- Each account gets an internal score with an explanation.
+- **Проверить DNS** checks SPF, DMARC, MX and DKIM for known selectors.
+- Unknown DKIM selector is shown as insufficient data, not as "missing".
+- The score is not the provider's reputation and cannot guarantee inbox placement.
+
+## AI assistant
+
+1. Add a provider: DeepSeek, OpenAI, OpenRouter, custom OpenAI-compatible base URL or local endpoint.
+2. Enter the API key (write-only, encrypted) and model.
+3. Create a prompt with system/user instructions and variables.
+4. Optionally add knowledge-base materials.
+5. Use **Проверка** to generate a draft with a real contact.
+6. Review facts and tone. AI-generated text is never sent automatically.
+
+## Notifications
+
+- In-app notifications are always available.
+- Telegram: create a bot via BotFather, get a token and chat ID, choose events, test.
+- Email channel: choose a sending account and recipient; attempts count toward the account limits.
+- Only titles/short summaries are sent externally by the dispatcher, not full confidential bodies.
+- Notifications are not sent while the app is closed; events are processed after restart/sync.
+
+## Analytics and export
+
+- Dashboard: KPIs, charts, funnel, replies, accounts needing attention, queue, upcoming sends, AI cost.
+- Analytics: campaigns, accounts, templates, AI, reply rate, response time.
+- Export CSV or XLSX.
+
+## Backup and restore
+
+1. **Настройки → Резервные копии → Создать копию**.
+2. Copies are stored in the backup directory; the zip contains a consistent DB snapshot + attachments.
+3. Account passwords and API keys are stripped.
+4. **Восстановить** stages the copy. Restart MailPilot to apply it.
+5. After restore, sending remains disabled/paused until you verify data and reauthorize accounts.
+
+## Shutdown
+
+Use **Настройки → Диагностика → Завершить приложение** or close the browser. Closing the last tab triggers a safe pause after a grace period, but background sync may still run while the server process is alive. To guarantee no background activity, use the shutdown button or exit the process.
+
+## Keyboard
+
+- `Ctrl/Cmd + K` — command palette.
+- `Esc` — close dialog/palette.
+- `Tab` / `Shift+Tab` — focus navigation.
+
+## Troubleshooting
+
+- **"Требуется запуск через MailPilot"** — the session expired; launch the app again.
+- **SMTP auth error** — use an app password, enable SMTP/IMAP in the provider, recheck TLS/port.
+- **Nothing sends** — check the top pause banner, account status, limits, permission and suppression.
+- **Campaign paused** — one or more accounts are unverified/erroring; fix and use resume.
+- **Backup restore** — restart the app; sending stays off until verified.

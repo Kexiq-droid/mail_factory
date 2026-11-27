@@ -1,0 +1,60 @@
+# Backlog
+
+Priority ordering is by user safety and release readiness, not by UI polish.
+
+## P0 — release blockers
+
+1. **Gmail OAuth desktop flow** with PKCE S256, loopback redirect, token refresh/revocation, encrypted token storage, minimal scopes. Add Gmail API adapter if required by Google verification policy.
+2. **IMAP integration test** with a TLS IMAP test server and a live-provider smoke test with user approval.
+3. **10k contacts / 100k event performance test** (import, table, analytics, startup, memory) and fixes.
+4. **macOS build execution**, app bundle validation, signing/notarization on a Mac.
+5. **Windows Authenticode signing** and installer.
+6. **Outbound attachments** from templates/replies, attachment size/virus-scan policy.
+7. **A/B testing** data model, deterministic distribution, sample-size warnings, UI.
+8. **AI campaign node** integrated with generation/review, not just manual pause.
+9. **Public unsubscribe HTTPS service** or provider unsubscribe mechanism; do not launch campaigns legally requiring a link until then.
+
+## P1 — important completeness
+
+10. True macOS Keychain secret storage.
+11. IMAP folder flags, IDLE, sent-folder reconciliation after DeliveryUnknown.
+12. Scheduled health recompute and automatic warmup stage progression with clear override.
+13. Telegram grouping/rate limits/temporary backoff; tested live bot.
+14. Daily/weekly email summary scheduler.
+15. Analytics: per-step workflow effectiveness, A/B significance, template segment breakdown.
+16. Segment builder and saved-view management UI.
+17. Company custom-field editor and richer company history.
+18. Campaign wizard test-send, start/end scheduling, custom exceptions/holidays.
+19. Demo mode with isolated seeded DB and mocked sender; no mixing with real data.
+20. Public API/auth design for commercialization (not now).
+
+## P2 — UX/architecture
+
+21. Code-split frontend routes and reduce bundle from ~2 MB.
+22. Virtualize the 10k contact table instead of server page only.
+23. Drag-and-drop status changes in Kanban with optimistic updates.
+24. Keyboard navigation tests and screen-reader audit.
+25. i18n resource extraction (Russian default, English later).
+26. Scheduled backup UI history filters and restore dry-run.
+27. Playwright coverage for import, template preview, campaign wizard, mail reply.
+28. CI security scan (govulncheck, npm audit) and dependency pinning policy.
+29. Encrypted portable secrets export for machine migration.
+30. Better startup recovery: reconcile OAuth/IMAP state before resuming campaigns.
+
+## P3 — future product
+
+31. Licensing/trial architecture.
+32. Cloud sync/multi-device.
+33. Multi-user/team roles.
+34. CRM integrations.
+35. Additional sending providers/adapters.
+36. Optional tracking service with privacy controls.
+
+## Done recently
+
+- Local launch/auth/CSRF/host protection.
+- CRM + import + suppression.
+- SMTP/IMAP adapters, secrets, mailbox.
+- Campaign engine + queue + workflow editor.
+- Deliverability scores, AI manager, notifications, analytics, backups.
+- Tests and Windows build.
