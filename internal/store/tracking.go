@@ -61,10 +61,18 @@ func (s *Store) UpdateOutboundBody(ctx context.Context, messageID int64, bodyHTM
 	return err
 }
 
-func (s *Store) TrackingTotals(ctx context.Context, from, to string) (opens, clicks int) {
+type TrackingTotals struct {
+	Opens, Clicks, BotOpens, BotClicks int
+}
+
+func (s *Store) TrackingTotals(ctx context.Context, from, to string) TrackingTotals {
+	var out TrackingTotals
 	_ = s.DB.QueryRowContext(ctx, `SELECT
-		COALESCE(SUM(CASE WHEN event_type='open' THEN 1 ELSE 0 END),0),
-		COALESCE(SUM(CASE WHEN event_type='click' THEN 1 ELSE 0 END),0)
-		FROM tracking_events WHERE created_at>=? AND created_at<?`, from, to).Scan(&opens, &clicks)
-	return opens, clicks
+		COALESCE(SUM(CASE WHEN event_type='open' AND is_probably_bot=0 THEN 1 ELSE 0 END),0),
+		COALESCE(SUM(CASE WHEN event_type='click' AND is_probably_bot=0 THEN 1 ELSE 0 END),0),
+		COALESCE(SUM(CASE WHEN event_type='open' AND is_probably_bot=1 THEN 1 ELSE 0 END),0),
+		COALESCE(SUM(CASE WHEN event_type='click' AND is_probably_bot=1 THEN 1 ELSE 0 END),0)
+		FROM tracking_events WHERE created_at>=? AND created_at<?`, from, to).
+		Scan(&out.Opens, &out.Clicks, &out.BotOpens, &out.BotClicks)
+	return out
 }

@@ -92,7 +92,7 @@ export function AnalyticsPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[980px]">
                 <thead><tr className="border-b border-line bg-elevated/50 text-left text-[9px] font-bold uppercase tracking-wide text-faint">
-                  {['Кампания', 'Получатели', 'Отправлено', 'Открытия', 'Клики', 'Ответы', 'Положительные', 'Отписки', 'Возвраты', 'Конверсия', 'Ср. ответ'].map((header) => <th key={header} className="px-3 py-2">{header}</th>)}
+                  {['Кампания', 'Получатели', 'Отправлено', 'Открытия (люди)', 'Клики (люди)', 'Ответы', 'Положительные', 'Отписки', 'Возвраты', 'Конверсия', 'Ср. ответ'].map((header) => <th key={header} className="px-3 py-2">{header}</th>)}
                 </tr></thead>
                 <tbody>
                   {data.campaigns.map((campaign) => (
@@ -151,9 +151,11 @@ export function AnalyticsPage() {
               </div>
               <Badge variant="outline">tracking</Badge>
             </CardHeader>
-            <CardContent className="grid grid-cols-2 gap-3">
-              <Metric label="Открытия" value={num(data.tracking?.opens ?? 0)} />
-              <Metric label="Переходы" value={num(data.tracking?.clicks ?? 0)} />
+            <CardContent className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              <Metric label="Открытия (люди)" value={num(data.tracking?.opens ?? 0)} />
+              <Metric label="Клики (люди)" value={num(data.tracking?.clicks ?? 0)} />
+              <Metric label="Открытия (боты)" value={num(data.tracking?.bot_opens ?? 0)} small />
+              <Metric label="Клики (боты)" value={num(data.tracking?.bot_clicks ?? 0)} small />
             </CardContent>
           </Card>
 

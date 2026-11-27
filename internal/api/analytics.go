@@ -59,8 +59,10 @@ type analyticsData struct {
 	Templates []templateAnalytics `json:"templates"`
 	AB        []abAnalytics       `json:"ab"`
 	Tracking  struct {
-		Opens  int `json:"opens"`
-		Clicks int `json:"clicks"`
+		Opens     int `json:"opens"`
+		Clicks    int `json:"clicks"`
+		BotOpens  int `json:"bot_opens"`
+		BotClicks int `json:"bot_clicks"`
 	} `json:"tracking"`
 	AI struct {
 		Requests         int      `json:"requests"`
@@ -87,8 +89,8 @@ func (s *Server) analytics(ctxOrg context.Context, r *http.Request) (*analyticsD
 		(SELECT COUNT(DISTINCT i.contact_id) FROM inbound_messages i JOIN reply_classifications rc ON rc.inbound_message_id=i.id WHERE i.campaign_id=c.id AND rc.category IN ('interested','question','request_for_proposal','need_more_information','meeting_request') AND i.received_at>=? AND i.received_at<?),
 		(SELECT COUNT(DISTINCT i.contact_id) FROM inbound_messages i JOIN reply_classifications rc ON rc.inbound_message_id=i.id WHERE i.campaign_id=c.id AND rc.category IN ('unsubscribe','complaint') AND i.received_at>=? AND i.received_at<?),
 		(SELECT COUNT(*) FROM outbound_messages o WHERE o.campaign_id=c.id AND o.status='bounced' AND o.updated_at>=? AND o.updated_at<?),
-		(SELECT COUNT(*) FROM tracking_events te JOIN outbound_messages o ON o.id=te.message_id WHERE o.campaign_id=c.id AND te.event_type='open' AND te.created_at>=? AND te.created_at<?),
-		(SELECT COUNT(*) FROM tracking_events te JOIN outbound_messages o ON o.id=te.message_id WHERE o.campaign_id=c.id AND te.event_type='click' AND te.created_at>=? AND te.created_at<?)
+		(SELECT COUNT(*) FROM tracking_events te JOIN outbound_messages o ON o.id=te.message_id WHERE o.campaign_id=c.id AND te.event_type='open' AND te.is_probably_bot=0 AND te.created_at>=? AND te.created_at<?),
+		(SELECT COUNT(*) FROM tracking_events te JOIN outbound_messages o ON o.id=te.message_id WHERE o.campaign_id=c.id AND te.event_type='click' AND te.is_probably_bot=0 AND te.created_at>=? AND te.created_at<?)
 		FROM campaigns c WHERE c.status <> 'archived' ORDER BY c.id DESC`, fromS, toS, fromS, toS, fromS, toS, fromS, toS, fromS, toS, fromS, toS, fromS, toS)
 	if err != nil {
 		return nil, err
@@ -174,7 +176,11 @@ func (s *Server) analytics(ctxOrg context.Context, r *http.Request) (*analyticsD
 		_ = abRows.Close()
 	}
 
-	out.Tracking.Opens, out.Tracking.Clicks = s.deps.Store.TrackingTotals(ctxOrg, fromS, toS)
+	tracking := s.deps.Store.TrackingTotals(ctxOrg, fromS, toS)
+	out.Tracking.Opens = tracking.Opens
+	out.Tracking.Clicks = tracking.Clicks
+	out.Tracking.BotOpens = tracking.BotOpens
+	out.Tracking.BotClicks = tracking.BotClicks
 
 	var promptTokens, completionTokens int
 	_ = s.deps.Store.QueryRow(ctxOrg, `SELECT COUNT(*),COALESCE(SUM(prompt_tokens),0),COALESCE(SUM(completion_tokens),0),COALESCE(SUM(cost_usd),0)
