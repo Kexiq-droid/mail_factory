@@ -95,6 +95,14 @@ export function ContactsPage() {
   const [grantOpen, setGrantOpen] = React.useState(false)
   const [importOpen, setImportOpen] = React.useState(false)
 
+  React.useEffect(() => {
+    if (params.get('import') !== '1') return
+    setImportOpen(true)
+    const next = new URLSearchParams(params)
+    next.delete('import')
+    setParams(next, { replace: true })
+  }, [params, setParams])
+
   const optionsQuery = useQuery({ queryKey: ['options'], queryFn: () => get<Options>('/api/options') })
   const companiesQuery = useQuery({
     queryKey: ['companies', 'selector'],

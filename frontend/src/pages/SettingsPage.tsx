@@ -62,6 +62,7 @@ export function SettingsPage() {
   const [values, setValues] = React.useState<Record<string, string>>(bootstrap.settings)
   const [shutdownOpen, setShutdownOpen] = React.useState(false)
   const [shutdownDone, setShutdownDone] = React.useState(false)
+  const [restartingTour, setRestartingTour] = React.useState(false)
   const info = useQuery({ queryKey: ['system-info'], queryFn: () => get<AppInfo>('/api/system/info'), refetchInterval: 30_000 })
   const backups = useQuery({ queryKey: ['backups'], queryFn: () => get<BackupEntry[]>('/api/backups') })
 
@@ -356,6 +357,31 @@ export function SettingsPage() {
               <p className="mt-5 text-[10px] leading-relaxed text-faint">
                 Приложение не является сервисом гарантированной доставки. Внутренний Health Score — не репутация провайдера и не вероятность попадания во входящие.
               </p>
+              <div className="mt-5 flex items-center justify-between gap-3 border-t border-line pt-4">
+                <div>
+                  <div className="text-[11.5px] font-semibold">Обучение при первом запуске</div>
+                  <p className="mt-0.5 text-[10px] text-muted">Повторить знакомство, создание компании, подключение почты и импорт базы.</p>
+                </div>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  loading={restartingTour}
+                  onClick={async () => {
+                    setRestartingTour(true)
+                    try {
+                      await post('/api/onboarding/reset')
+                      await refreshBootstrap()
+                      window.location.href = '/'
+                    } catch (error) {
+                      toast.error(error instanceof Error ? error.message : 'Не удалось запустить обучение')
+                    } finally {
+                      setRestartingTour(false)
+                    }
+                  }}
+                >
+                  Пройти заново
+                </Button>
+              </div>
             </Card>
           ) : null}
         </div>

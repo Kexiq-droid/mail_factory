@@ -86,6 +86,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/sending/resume", s.authed(s.handleResumeSending))
 	mux.HandleFunc("POST /api/sending/pause", s.authed(s.handlePauseSending))
 	mux.HandleFunc("POST /api/onboarding/complete", s.authed(s.handleOnboardingComplete))
+	mux.HandleFunc("POST /api/onboarding/reset", s.authed(s.handleOnboardingReset))
 
 	mux.HandleFunc("GET /api/settings", s.authed(s.handleSettings))
 	mux.HandleFunc("PUT /api/settings", s.authed(s.handleSaveSettings))
@@ -504,6 +505,16 @@ func (s *Server) handleOnboardingComplete(w http.ResponseWriter, r *http.Request
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 }
 
+func (s *Server) handleOnboardingReset(w http.ResponseWriter, r *http.Request) {
+	if err := s.deps.Store.MarkOnboarding(r.Context(), false); err != nil {
+		writeInternal(w, err)
+		return
+	}
+	_ = s.deps.Store.SetSetting(r.Context(), "onboarding.step", "welcome")
+	s.deps.Store.Audit(r.Context(), "onboarding.reset", "settings", 0, "{}")
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+}
+
 func (s *Server) handleSettings(w http.ResponseWriter, r *http.Request) {
 	settings, err := s.deps.Store.DB.Settings(r.Context())
 	if err != nil {
@@ -519,7 +530,7 @@ func (s *Server) handleSaveSettings(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_json", err.Error())
 		return
 	}
-	allowed := []string{"profile.", "ui.", "limits.", "notifications.", "ai.", "security.", "backup.", "tracking.", "unsubscribe."}
+	allowed := []string{"profile.", "ui.", "limits.", "notifications.", "ai.", "security.", "backup.", "tracking.", "unsubscribe.", "onboarding.step"}
 	for k := range values {
 		ok := false
 		for _, prefix := range allowed {

@@ -77,6 +77,14 @@ export function AccountsPage() {
   const oauthConfig = useQuery({ queryKey: ['oauth-google-config'], queryFn: () => get<OAuthGoogleConfig>('/api/oauth/google/config') })
 
   React.useEffect(() => {
+    if (searchParams.get('new') !== '1') return
+    setFormOpen(true)
+    const next = new URLSearchParams(searchParams)
+    next.delete('new')
+    setSearchParams(next, { replace: true })
+  }, [searchParams, setSearchParams])
+
+  React.useEffect(() => {
     const result = searchParams.get('oauth')
     if (!result) return
     if (result === 'success') toast.success('Google-аккаунт подключён. Выполните проверку SMTP/IMAP.')
