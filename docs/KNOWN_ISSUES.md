@@ -6,7 +6,7 @@ This file is deliberately blunt. Items are not hidden behind “future enhanceme
 
 1. **Gmail OAuth is implemented but not live-verified.** The PKCE loopback flow, token refresh, account creation and callback are covered by mock tests. No Google credentials or verified OAuth client were available; Google app verification for the `https://mail.google.com/` scope is still required for public distribution. Gmail API/minimal-scope adapter is not implemented.
 2. **No live provider verification.** Gmail, Yandex and Mail.ru were not tested with real accounts in development. Generic SMTP and IMAP sync are tested against local TLS fakes (including UID search/fetch), but not against a real provider.
-3. **Analytics-query and long-running memory proof is incomplete.** A 10k import is 2.96s, and 100k messages + 100k events insert in 3.37s with counts in 136ms. Analytics-query latency and long-running memory were not profiled.
+3. **Long-running soak memory proof is incomplete.** A 10k import is 2.96s, 100k messages+events insert in 3.37s, and the 100k analytics query takes 425ms with a 1.6 MB heap after GC. A multi-hour soak was not run.
 4. **macOS build untested.** Scripts and CI config exist; no macOS host was available. Signing/notarization not performed.
 5. **Windows build is unsigned.** SmartScreen warning is expected.
 6. **Compose/reply attachments come from the template library only.** Arbitrary attach-at-send upload is not implemented, and files are not antivirus-scanned.

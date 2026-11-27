@@ -108,12 +108,13 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 | Code signing/notarization | not performed (no certificates) |
 | 10k-contact load test | pass: 10,000 rows imported in 2.958s; list 6ms; FTS 1ms (opt-in test) |
 | 100k-event load test | pass: 100,000 messages + 100,000 events inserted in 3.366s; counts 136ms |
+| 100k analytics | pass: 425ms; heap 1.6 MB, sys 19.1 MB after GC |
 
 Final Windows artifacts at verification time:
 
 ```
-portable zip : 4be29dc376f8ac03ef4cea884d6cdc85c72840ea2042881ad081806e4d0c38fb
-MailPilot.exe: 778577c66eb36b88cdd7b32a0f58ff2649c74debaa87122fd576e686fb74f7cf
+portable zip : 9688b894955dd1a3a804dc0b291b48632681851d0518167c575f40d3950495f0
+MailPilot.exe: e1212154406977456beb7aa40ceb44733181e374e19555448e66fd451313fb46
 ```
 
 Hashes change whenever the frontend bundle or Go code changes; always use the current `dist/*.sha256` file, not this snapshot, for distribution.
@@ -121,13 +122,13 @@ Hashes change whenever the frontend bundle or Go code changes; always use the cu
 
 ## Current known limitations
 
-See `docs/KNOWN_ISSUES.md`. Gmail OAuth is implemented and mock-tested but not live-verified; Google app verification/Gmail API minimal scopes, live providers/IMAP, hosted unsubscribe/tracking tunnel, macOS signing, analytics-query latency and long-running memory proof remain.
+See `docs/KNOWN_ISSUES.md`. Gmail OAuth is implemented and mock-tested but not live-verified; Google app verification/Gmail API minimal scopes, live providers/IMAP, hosted unsubscribe/tracking tunnel, macOS signing and long-running soak memory proof remain.
 
 ## Next concrete action
 
 1. Perform user-approved live Google OAuth verification and test token refresh/revocation (P0).
 2. Decide on Gmail API minimal-scope adapter vs IMAP XOAUTH2 for public distribution (P0).
 3. Run user-approved live SMTP/IMAP smoke tests (P0); local TLS integration tests exist.
-4. Run analytics-query latency and long-running memory measurements on the 100k dataset (P0); raw insert/count is measured.
+4. Run a long-running soak memory test at 100k (P0); analytics query is measured at 425ms.
 5. Execute macOS build on a Mac runner; sign/notarize if credentials are available.
 6. Add a hosted unsubscribe service with rate limiting and AI batch approval/auto-approval policy.

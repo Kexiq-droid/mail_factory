@@ -109,7 +109,7 @@ The working name is not part of the architecture. User-visible branding is isola
 | Browser opens automatically | Implemented; verified in dev with local browser |
 | Data survives restart | SQLite verified by tests and restart smoke checks |
 | Excel import | Implemented and covered by parser/import tests |
-| 10,000 contacts | 10k import 2.958s; list 6ms; FTS 1ms; 100k events insert 3.366s |
+| 10,000 contacts | 10k import 2.958s; 100k events insert 3.366s; 100k analytics 425ms |
 | Up to 20 accounts | Schema supports; no scale test |
 | Provider adapters | Generic SMTP/IMAP implemented; Gmail OAuth implemented + mock-tested; live providers unverified |
 | Safe allowed sending | Engine checks and local TLS SMTP test |

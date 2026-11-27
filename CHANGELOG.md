@@ -14,7 +14,7 @@ All notable changes to this local build.
 - SMTP TLS/STARTTLS adapter and MIME builder; local TLS SMTP integration test.
 - Google desktop OAuth 2.0 (PKCE S256, loopback redirect, one-time state, encrypted tokens, refresh), XOAUTH2 SMTP/IMAP, and OAuth account wizard.
 - Local TLS IMAP integration tests for LOGIN, SELECT, LIST, UID SEARCH and BODY[] fetch.
-- Opt-in 100k message/event load measurement: 3.366s insert, 136ms counts.
+- Opt-in 100k message/event load measurement: 3.366s insert, 136ms counts, 425ms analytics, 1.6 MB heap after GC.
 - IMAP sync, MIME parsing, inbound attachments, threading, reply detection, deterministic classification.
 - Three-pane mail client with reply/compose and manual classification.
 - Template editor with variables, versions, preview and missing-variable blocking.

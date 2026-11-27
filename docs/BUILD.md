@@ -95,6 +95,7 @@ CI does not deploy external infrastructure. Secrets for signing are optional and
 - [ ] Live SMTP/IMAP provider tests approved and documented.
 - [x] 10k contact import/list/FTS measurement recorded.
 - [x] 100k raw message/event load test documented.
+- [x] 100k analytics query and heap measurement documented.
 - [ ] No high-severity security findings.
 - [ ] `PROGRESS.md` and `KNOWN_ISSUES.md` updated.
 - [ ] Release notes and checksums published.
