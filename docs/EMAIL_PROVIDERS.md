@@ -5,10 +5,10 @@
 | Provider | SMTP | IMAP | Auth implemented | Verification |
 |---|---|---|---|---|
 | Generic SMTP/IMAP | user-set | user-set | app password | SMTP TLS covered by local integration test; IMAP parser unit-tested |
-| Gmail | smtp.gmail.com:587 STARTTLS / 465 TLS | imap.gmail.com:993 TLS | app password path; OAuth UI blocked | not verified against live Gmail |
+| Gmail | smtp.gmail.com:587 STARTTLS / 465 TLS | imap.gmail.com:993 TLS | OAuth desktop PKCE + app password | OAuth flow is mock-tested; not live-verified |
 | Yandex | smtp.yandex.ru:465 TLS | imap.yandex.ru:993 TLS | app password | not verified live |
 | Mail.ru | smtp.mail.ru:465 TLS | imap.mail.ru:993 TLS | app password | not verified live |
-| Gmail API | — | — | OAuth | not implemented |
+| Gmail API | — | — | OAuth | not implemented; IMAP/SMTP XOAUTH2 is used instead |
 | Specialized bulk providers | — | — | — | not implemented; generic adapter only |
 
 The application **does not claim provider support** beyond what has been exercised. Generic SMTP was tested with an in-process TLS SMTP server. No real account was used in development by design.
@@ -24,20 +24,27 @@ The application **does not claim provider support** beyond what has been exercis
 
 ## Gmail
 
-### Implemented path
+### Implemented paths
 
-Use an app password where Google permits it. The provider preset fills SMTP 587 STARTTLS and IMAP 993 TLS. The UI warns that Google may require OAuth or an allowed app-password configuration.
+- **App password** where Google permits it. The provider preset fills SMTP 587 STARTTLS and IMAP 993 TLS.
+- **Desktop OAuth 2.0**: PKCE S256, loopback redirect, offline consent, encrypted refresh token, automatic access-token refresh. SMTP and IMAP use XOAUTH2.
+- Scope: `openid email https://mail.google.com/`. Full mail scope is required by IMAP/SMTP XOAUTH2; it is not a minimal Gmail API scope.
+- Configure a Google Cloud OAuth client of type **Desktop app** and paste its Client ID/Secret into **Аккаунты → Google OAuth**. The exact redirect URI is shown in the dialog.
+- The OAuth callback is protected by a one-time state and requires the existing local session. Session cookies use `SameSite=Lax` so the top-level Google redirect can return to loopback.
+
+### Not implemented
+
+- Gmail API adapter with minimal scopes.
+- Packaged Google OAuth client. Each user must provide their own client.
+- Google app verification. A public distribution likely requires verification for the mail scope.
+- Live Google account testing in this environment.
 
 ### Required for a full public product
 
-- Google Cloud project and OAuth consent screen.
-- Desktop OAuth client with PKCE S256 and loopback redirect.
-- Minimal scopes. If Gmail API is used instead of IMAP, scope selection must follow Google API Services User Data Policy.
-- Token refresh, revocation and encrypted token storage.
-- Verification requirements for public apps.
-- A Gmail API adapter if IMAP scopes are not acceptable.
-
-This build scaffolds `oauth_states` and auth type fields but **does not** complete the flow. Start/test/pause operations return an explicit "OAuth pending" error. Do not represent this as supported.
+- Decide between IMAP XOAUTH2 (current) and Gmail API minimal scopes.
+- Prepare a Google Cloud project and verification materials.
+- If Gmail API is used, comply with Google API Services User Data Policy and gate AI transfers.
+- Test token refresh, revocation, and re-consent with a real account.
 
 ## Yandex and Mail.ru
 

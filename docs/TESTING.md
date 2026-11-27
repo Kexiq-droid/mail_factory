@@ -35,6 +35,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.0-dev
 | Campaign engine | `internal/engine/engine_test.go` | persistent enqueue, fake sender, accepted state, one message, completed campaign, reply-safe state |
 | API security | `internal/api/server_test.go` | one-time launch, session, CSRF, bad Origin, bad Host, contact create |
 | AI client | `internal/ai/ai_test.go` | OpenAI-compatible request/response, prompt rendering |
+| Google OAuth | `internal/oauth/oauth_test.go`, `internal/store/oauth_test.go`, `internal/api/server_test.go` | PKCE/state, token exchange/refresh/userinfo, encrypted refresh, one-time state, full start→callback→account creation flow against a local fake provider |
 | Backup | `internal/backup/service_test.go` | zip archive, DB snapshot, encrypted secret removed, attachment directory |
 | Mail parsing | `internal/mailservice/service_test.go` | MIME text/attachment, sanitization, unsubscribe class, not-interested class |
 
@@ -58,7 +59,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.0-dev
 
 ## What is intentionally not tested
 
-- Real provider SMTP/IMAP with credentials.
+- Live Google OAuth, Yandex/Mail.ru SMTP/IMAP with real credentials (policy: no real commercial email or paid external calls).
 - Live Telegram bot or paid AI provider.
 - 10,000-contact / 100,000-event load and memory ceilings.
 - macOS app bundle, signing and notarization.

@@ -26,7 +26,16 @@ Open the theme menu in the top right: light, dark or system. The choice is remem
 5. Click **Проверить**. This tests SMTP and IMAP without sending mail.
 6. Only after a successful check use **Тест** to send a real test message to an address you control. This requires explicit confirmation and counts toward limits.
 
-Gmail OAuth is not available in this build. The UI will refuse it; use an app password only if Google permits it for your account.
+### Google OAuth
+
+1. In Google Cloud Console create an OAuth client of type **Desktop app**.
+2. Open **Аккаунты → Google OAuth**.
+3. Paste Client ID and Client Secret. The dialog shows the exact loopback redirect URI to register.
+4. Enter the Gmail address and start the flow. Google returns to MailPilot.
+5. The account is created as unverified; run **Проверить** before using it.
+6. Token refresh is automatic. If the refresh token is revoked, reconnect through the same dialog.
+
+Google may require app verification for the `https://mail.google.com/` scope. This build uses IMAP/SMTP XOAUTH2, not the Gmail API. Live Google verification was not possible in the development environment; if the flow fails, use an app password only where Google permits it.
 
 ## Import contacts
 

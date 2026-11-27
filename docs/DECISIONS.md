@@ -72,11 +72,11 @@
 
 **Why:** Fake data violates the product principles. Warmup only applies safe limits to real communication.
 
-## ADR-013 — Gmail OAuth deferred rather than faked
+## ADR-013 — Gmail OAuth staged before completion
 
-**Decision:** Scaffold auth type and OAuth state storage, but block the OAuth path until a real desktop PKCE flow and Google client configuration are implemented.
+**Decision (historical):** Initially scaffold auth type and OAuth state storage and block the OAuth path until a real desktop PKCE flow and Google client configuration existed. It is now implemented per ADR-016; app-password SMTP/IMAP remains available where the provider allows it.
 
-**Why:** Shipping a non-functional OAuth button would be worse than an explicit limitation. App-password SMTP/IMAP is available where the provider allows it.
+**Why:** Shipping a non-functional OAuth button would be worse than an explicit limitation.
 
 ## ADR-014 — Backup strips secrets
 
@@ -89,3 +89,10 @@
 **Decision:** Restore writes a validated staging directory and marker; the next app start swaps it in before opening SQLite. Sending is forced off.
 
 **Why:** Hot-swapping SQLite under running engine/sync services is unsafe. A restart is the simplest correct boundary.
+
+
+## ADR-016 — Google OAuth uses loopback PKCE and IMAP/SMTP XOAUTH2
+
+**Decision:** Implement a desktop OAuth 2.0 flow with PKCE S256, a 10-minute one-time state, loopback redirect, encrypted refresh token and automatic access-token refresh. Use the `https://mail.google.com/` scope and XOAUTH2 for the existing SMTP/IMAP adapters instead of adding a Gmail API client now.
+
+**Why:** It closes the OAuth gap without introducing a second mail transport. The full mail scope is broader than ideal; a public product must complete Google verification and evaluate a minimal-scope Gmail API adapter. Session cookies use `SameSite=Lax` so the top-level Google callback can reach the session; CSRF headers still protect all mutations.

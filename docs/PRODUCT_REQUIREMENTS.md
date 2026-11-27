@@ -50,7 +50,8 @@ The working name is not part of the architecture. User-visible branding is isola
 - SMTP connection test and explicit-confirmation test message.
 - IMAP incremental sync, UIDVALIDITY handling, message MIME parsing, attachments, HTML sanitization, reply matching, deterministic classification.
 - Built-in three-pane mail client, reply/compose, local read/archive/delete flags, attachment download.
-- Gmail OAuth desktop flow is **not implemented**; the UI blocks it and explains the requirement source. App-password connections are supported by the generic adapter but were not verified against a live account in development.
+- Gmail OAuth desktop flow with PKCE S256, loopback redirect and encrypted token refresh is implemented and mock-tested; live Google credentials/verification were not available. Gmail app-password and IMAP XOAUTH2 paths exist; the Gmail API adapter is not implemented.
+- SMTP/IMAP providers are unverified against live Yandex/Mail.ru/Gmail accounts.
 
 ### Campaign engine
 
@@ -107,7 +108,7 @@ The working name is not part of the architecture. User-visible branding is isola
 | Excel import | Implemented and covered by parser/import tests |
 | 10,000 contacts | Schema/indexes designed; not load-tested yet |
 | Up to 20 accounts | Schema supports; no scale test |
-| Provider adapters | Generic SMTP/IMAP implemented; live provider compatibility unverified |
+| Provider adapters | Generic SMTP/IMAP implemented; Gmail OAuth implemented + mock-tested; live providers unverified |
 | Safe allowed sending | Engine checks and local TLS SMTP test |
 | Inbound sync | Implemented; IMAP server integration not executed |
 | Templates/variables | Implemented and tested |

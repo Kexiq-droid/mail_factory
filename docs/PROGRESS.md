@@ -5,7 +5,7 @@ Release status: **CORE_READY** — not `RELEASE_READY`; see `KNOWN_ISSUES.md`.
 
 ## Current stage
 
-Phase 8 (release preparation) is in progress. Foundation, CRM, email core, campaign engine, deliverability, AI, analytics, scheduler, notifications and backup are implemented. The remaining work is external verification, platform signing, performance proof and a small set of completeness items.
+Phase 8 (release preparation) is in progress. Foundation, CRM, email core (including Google desktop OAuth), campaign engine, deliverability, AI, analytics, scheduler, notifications and backup are implemented. The remaining work is external verification, platform signing, performance proof and a small set of completeness items.
 
 ## Completed
 
@@ -16,7 +16,7 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core, campa
 - SQLite WAL with foreign keys, busy timeout, versioned migrations, quick integrity check, `VACUUM INTO` snapshots.
 - Data directories for Windows/macOS/Linux, restrictive permissions.
 - Loopback-only ephemeral HTTP server, single-instance lock, automatic browser launch.
-- One-time launch token, HttpOnly SameSite=Strict session, CSRF header, Host/Origin validation, DNS-rebinding rejection, CSP/security headers.
+- One-time launch token, HttpOnly SameSite=Lax session, CSRF header, Host/Origin validation, DNS-rebinding rejection, CSP/security headers.
 - Structured rotating logs, audit trail, graceful shutdown, shutdown API/UI.
 - SSE events, browser presence heartbeat, automatic safe pause after all tabs close, explicit resume.
 - Windows resource icon/manifest, hidden-console production build.
@@ -36,6 +36,7 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core, campa
 - Gmail/Yandex/Mail.ru presets and custom SMTP/IMAP.
 - DPAPI secret vault on Windows; keyfile fallback elsewhere.
 - Account CRUD, limits, work schedule, test connection, explicit test email.
+- Google desktop OAuth with PKCE S256, loopback redirect, one-time state, encrypted token bundle and automatic refresh; SMTP/IMAP XOAUTH2.
 - IMAP fetch with UIDVALIDITY reset and bounded first sync.
 - MIME parser, sanitization, inbound attachment storage, reply matching, auto-reply/bounce detection, deterministic classification.
 - Three-pane inbox, reply/compose, read/archive/delete, manual classification, attachment download.
@@ -84,6 +85,7 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core, campa
 | Production exe smoke | started from `dist`, `/api/health` returned `status=ok`, version `0.1.0-dev` |
 | Backup sanitization test | pass |
 | Local TLS SMTP send test | pass |
+| Google OAuth mock flow | pass (PKCE/state, exchange, refresh, callback, account creation) |
 | Real SMTP/IMAP provider test | not performed (no credentials; policy) |
 | macOS build | not performed (Windows host) |
 | Code signing/notarization | not performed (no certificates) |
@@ -92,8 +94,8 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core, campa
 Final Windows artifacts at verification time:
 
 ```
-portable zip : 36dfd1fdac737a53f48707b3fe58f4be4d16f4c1a351089f9850db87ea9e55a6
-MailPilot.exe: e85f31a44916fe9bb859e2967527d9d95fe3b3ba88c20b9c0219d6a772650113
+portable zip : 3362d688848c1203bcf342940e77d6b8aaa57be04b2b5398dcaff0b42402438b
+MailPilot.exe: 1d6aad9830b7c6670a7e3bcfc006c8fc83e684fa1e376905f2f4e3da22323a69
 ```
 
 Hashes change whenever the frontend bundle or Go code changes; always use the current `dist/*.sha256` file, not this snapshot, for distribution.
@@ -101,14 +103,14 @@ Hashes change whenever the frontend bundle or Go code changes; always use the cu
 
 ## Current known limitations
 
-See `docs/KNOWN_ISSUES.md`. The most important are Gmail OAuth, untested live providers/IMAP, outbound attachments, A/B testing, AI campaign execution, public unsubscribe link, tracking, macOS signing and 10k performance proof.
+See `docs/KNOWN_ISSUES.md`. Gmail OAuth is implemented and mock-tested but not live-verified; Google app verification/Gmail API minimal scopes, live providers/IMAP, outbound attachments, A/B testing, AI campaign execution, public unsubscribe link, tracking, macOS signing and 10k performance proof remain.
 
 ## Next concrete action
 
 1. Run `go test ./...`, `go vet ./...`, frontend lint/tests and `scripts/run-e2e.ps1` again after the final doc/build changes.
 2. Rebuild `dist/`.
-3. Implement Gmail OAuth + minimal-scope adapter (P0).
-4. Add IMAP TLS integration test (P0).
-5. Run 10k import/100k event performance test and record numbers (P0).
-6. Execute macOS build on a Mac runner; sign/notarize if credentials are available.
-7. Perform user-approved live SMTP/IMAP smoke tests with two test accounts.
+3. Perform user-approved live Google OAuth verification and test token refresh/revocation (P0).
+4. Decide on Gmail API minimal-scope adapter vs IMAP XOAUTH2 for public distribution (P0).
+5. Add IMAP TLS integration test and run user-approved live SMTP/IMAP smoke tests (P0).
+6. Run 10k import/100k event performance test and record numbers (P0).
+7. Execute macOS build on a Mac runner; sign/notarize if credentials are available.

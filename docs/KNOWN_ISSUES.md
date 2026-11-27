@@ -4,7 +4,7 @@ This file is deliberately blunt. Items are not hidden behind “future enhanceme
 
 ## Critical / release-blocking
 
-1. **Gmail OAuth is not implemented.** The OAuth option is blocked with an explicit error. Gmail app-password support exists only through the generic SMTP/IMAP path and is unverified.
+1. **Gmail OAuth is implemented but not live-verified.** The PKCE loopback flow, token refresh, account creation and callback are covered by mock tests. No Google credentials or verified OAuth client were available; Google app verification for the `https://mail.google.com/` scope is still required for public distribution. Gmail API/minimal-scope adapter is not implemented.
 2. **No live provider verification.** Gmail, Yandex and Mail.ru were not tested with real accounts in development. Generic SMTP was tested with a local TLS fake; IMAP sync was not exercised against a real IMAP server.
 3. **No 10k/100k performance proof.** Schema/indexes are designed for it, but no load test was run. Import loops per contact and may be slow at 10k.
 4. **macOS build untested.** Scripts and CI config exist; no macOS host was available. Signing/notarization not performed.
@@ -38,7 +38,7 @@ This file is deliberately blunt. Items are not hidden behind “future enhanceme
 26. Scheduler uses browser-local date arithmetic for the grid plus the selected account timezone for item placement; DST edge cases need tests.
 27. Backup restore leaves old attachment files in place; it copies restored files but does not delete extras. No silent data loss, but stale files can remain.
 28. Auto-backup timer starts after app launch; first automatic backup may be delayed by 30 minutes.
-29. OAuth state table exists but no flow; dead schema until implemented.
+29. OAuth support is limited to Google; Yandex/Mail.ru OAuth and Gmail API are not implemented. The Google scope is full mail access because XOAUTH2 is used.
 30. Email HTML preview allows inline styles but the sanitizer strips `style` attributes; some real emails may look simpler than the original.
 31. No mbox/EML export for a single message; raw `.eml` is stored internally.
 32. No keyboard shortcut customization.
@@ -58,3 +58,5 @@ This file is deliberately blunt. Items are not hidden behind “future enhanceme
 - AI provider SQL referenced a non-existent `monthly_budget` column.
 - Analytics returned `null` model arrays causing a frontend crash.
 - Scheduler date keys were off by one in positive UTC offsets.
+- Gmail OAuth network error redirect pointed back to the callback path; corrected to the accounts page.
+- Session cookie changed from SameSite=Strict to Lax to allow the top-level OAuth callback; CSRF remains mandatory for mutations.

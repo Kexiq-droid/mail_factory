@@ -25,7 +25,7 @@ SQLite 3 (WAL) via `modernc.org/sqlite` (no CGO). The schema is embedded and app
 | Inbox | `mail_threads`, `mail_folders`, `inbound_messages`, `mail_attachments`, `imap_sync_state`, `reply_classifications` |
 | Safety | `suppression_list` |
 | AI | `ai_providers`, `ai_prompts`, `ai_prompt_versions`, `ai_generations`, `ai_usage`, `knowledge_base` |
-| Other | `notification_channels`, `notifications`, `notification_attempts`, `user_tasks`, `oauth_states`, `tracking_events` |
+| Other | `notification_channels`, `notifications`, `notification_attempts`, `user_tasks`, `oauth_clients`, `oauth_states`, `tracking_events` |
 
 ## Key invariants
 
@@ -49,6 +49,7 @@ SQLite 3 (WAL) via `modernc.org/sqlite` (no CGO). The schema is embedded and app
 ## Migrations
 
 - `0001_init.sql` — full initial schema, seed statuses/settings, FTS triggers.
+- `0002_oauth.sql` — `oauth_clients` (encrypted Google client secret) and `oauth_states.payload_json` for the desktop OAuth flow.
 - To evolve: add `000N_description.sql`, update the schema version constant and `docs/DATABASE.md`, run `go test ./...` and start once against a copy of a real data directory.
 
 ## Backup and restore

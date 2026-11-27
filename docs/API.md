@@ -5,7 +5,7 @@ Base URL: `http://127.0.0.1:<ephemeral>/api`.
 ## Authentication
 
 1. Application opens `/launch?token=<one-time-token>`.
-2. Server consumes the token and sets an HttpOnly `mp_session` cookie (`SameSite=Strict`, no `Secure` because this is loopback HTTP).
+2. Server consumes the token and sets an HttpOnly `mp_session` cookie (`SameSite=Lax`, no `Secure` because this is loopback HTTP).
 3. `GET /api/bootstrap` returns `csrf_token` and settings.
 4. Every state-changing request must send `X-CSRF-Token`.
 5. All API requests validate loopback peer, exact Host (with same-port localhost alias), and Origin when present.
@@ -89,6 +89,17 @@ Sessions are in memory and expire after 12 hours of inactivity or when the proce
 | GET | `/mail/attachments/{id}` | safe attachment download |
 | POST | `/mail/reply` | send reply in thread |
 | POST | `/mail/compose` | send one-off email |
+
+### Google OAuth
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/oauth/google/config` | client ID/has-secret/redirect URI for this listener |
+| PUT | `/oauth/google/config` | save encrypted client secret; client ID is not secret |
+| POST | `/oauth/google/start` | create one-time state, PKCE verifier, return Google auth URL |
+| GET | `/oauth/google/callback` | unauthenticated-by-CSRF top-level redirect; requires session + state, exchanges code, stores encrypted token bundle, creates/updates Gmail account |
+
+The callback is a browser navigation, so it does not carry the CSRF header. It is protected by the existing HttpOnly session (SameSite=Lax), a one-time 10-minute `state`, and PKCE S256. The OAuth client secret and token bundle are encrypted at rest. Tokens are refreshed automatically before SMTP/IMAP use.
 
 ### Campaigns/workflows
 

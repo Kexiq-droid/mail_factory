@@ -38,11 +38,12 @@ Status legend: ✅ done and verified, 🟡 implemented but not fully verified, �
 - ✅ Gmail/Yandex/Mail.ru presets.
 - ✅ Account CRUD, limits, schedule, test connection.
 - ✅ Secrets encrypted (DPAPI Windows; keyfile fallback elsewhere).
+- ✅ Google desktop OAuth with PKCE, encrypted refresh and XOAUTH2 SMTP/IMAP (mock-tested, not live-verified).
 - ✅ IMAP client, UIDVALIDITY cursor, bounded first sync, MIME parser.
 - ✅ Inbound attachments, HTML sanitization, threading/classification.
 - ✅ Three-pane mailbox, reply/compose, read/archive/delete.
 - 🟡 IMAP sync against a real TLS server (not executed).
-- ⬜ Gmail OAuth + Gmail API adapter.
+- 🟡 Live Google verification and Gmail API/minimal-scope adapter.
 - ⬜ Outbound attachments, folder flags/IDLE.
 - ⬜ macOS Keychain.
 

@@ -12,6 +12,7 @@ All notable changes to this local build.
 - CRM: contacts, companies, statuses, tags, custom fields, permissions, suppression, timeline, saved views.
 - Excel/XLS/CSV import wizard with auto header mapping, duplicate modes and error reporting.
 - SMTP TLS/STARTTLS adapter and MIME builder; local TLS SMTP integration test.
+- Google desktop OAuth 2.0 (PKCE S256, loopback redirect, one-time state, encrypted tokens, refresh), XOAUTH2 SMTP/IMAP, and OAuth account wizard.
 - IMAP sync, MIME parsing, inbound attachments, threading, reply detection, deterministic classification.
 - Three-pane mail client with reply/compose and manual classification.
 - Template editor with variables, versions, preview and missing-variable blocking.
@@ -36,4 +37,4 @@ All notable changes to this local build.
 
 ### Known limitations
 
-See `docs/KNOWN_ISSUES.md`: Gmail OAuth, live provider/IMAP verification, outbound attachments, A/B testing, AI campaign execution, public unsubscribe service, tracking module, macOS signing and 10k load proof.
+See `docs/KNOWN_ISSUES.md`: live Google/provider verification, Gmail API minimal scopes, outbound attachments, A/B testing, AI campaign execution, public unsubscribe service, tracking module, macOS signing and 10k load proof.

@@ -1,4 +1,6 @@
-# Security
+# MailPilot — Security
+
+> Status: local core. Gmail OAuth is implemented and mock-tested, but not live-verified with Google credentials. See `KNOWN_ISSUES.md`.
 
 ## Threat model
 
@@ -21,8 +23,9 @@ A compromised OS account is outside the achievable boundary: any same-user malwa
 - Host must equal the actual listener host/port; `localhost` with the same port is accepted for developer convenience. Other hostnames are rejected (DNS rebinding).
 - Origin must match the request host when present.
 - One-time launch token is random, valid for 10 minutes and consumed on first use.
-- Session cookie is HttpOnly, SameSite=Strict, path=/, 12-hour sliding expiry. It is not `Secure` because loopback HTTP is used; the browser is instructed not to expose it to other origins.
+- Session cookie is HttpOnly, SameSite=Lax, path=/, 12-hour sliding expiry. Lax is required so the OAuth callback can arrive as a top-level cross-site redirect; all mutating `/api` requests still require the CSRF header. It is not `Secure` because loopback HTTP is used.
 - Every mutating request requires a constant-time comparison of `X-CSRF-Token`.
+- The OAuth callback is a GET navigation validated by a one-time, short-lived `state` and PKCE; it does not bypass the session requirement.
 - No CORS headers are emitted. There is no `Access-Control-Allow-Origin: *`.
 - CSP: `default-src 'self'`, scripts self only, styles self + inline, images self/data/blob, fonts self/data, connect self, frames self/blob, object none, base-uri none, frame-ancestors none.
 - Additional headers: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: DENY`, COOP, CORP, restrictive Permissions-Policy.
@@ -34,13 +37,25 @@ A compromised OS account is outside the achievable boundary: any same-user malwa
 - macOS/Linux: random key stored in a mode-0600 key file under the app data directory. **macOS Keychain is not implemented yet.** This is a known gap and is listed in `KNOWN_ISSUES.md`.
 - No hard-coded keys, default passwords or fallback plaintext.
 - Mail account passwords and AI API keys are write-only through the API; list endpoints expose only a `has_secret` flag.
-- OAuth access/refresh token support is scaffolded but the desktop OAuth flow is not complete. The UI refuses the OAuth path rather than pretending to support it.
+- Google OAuth tokens are stored as an encrypted JSON bundle. The access token is refreshed automatically before expiry; the refresh token never leaves the vault except to the Google token endpoint.
+- The Google OAuth client secret is encrypted in `oauth_clients.client_secret_ref`.
 - Secrets are excluded from logs. Error messages from providers are truncated and can include provider text; users should avoid placing secrets in prompts.
+
+## Google OAuth
+
+- Desktop OAuth flow: loopback redirect, PKCE S256, one-time state, access_type=offline, prompt=consent.
+- Scope: `openid email https://mail.google.com/` because this build uses IMAP/SMTP XOAUTH2 rather than Gmail API. A public product must complete Google verification and/or implement a Gmail API adapter with minimal scopes.
+- Token endpoint: HTTPS only, client secret included only if configured.
+- Refresh is guarded by a process-wide mutex and persisted encrypted.
+- The callback requires an existing loopback session; the state is consumed once and expires after 10 minutes.
+- The UI shows the exact redirect URI and requires an explicit user action to start the Google flow.
+- No Google credentials are bundled. Without a user-configured OAuth client the flow is disabled.
+- Live Google verification is **not** performed in this development environment.
 
 ## Backups
 
 - `VACUUM INTO` creates a consistent SQLite snapshot.
-- Before zipping, account secrets, AI keys, notification secrets and OAuth verifiers are nulled in the snapshot.
+- Before zipping, account secrets, AI keys, notification secrets, Google OAuth token bundles and OAuth verifiers are nulled in the snapshot.
 - Restore requires restart; restored data forces `sending.enabled=false`, `sending.resume_required=true`.
 - Restore archive paths are validated against traversal, uncompressed size is capped and the DB is `quick_check`ed.
 - Restoring an old copy cannot itself re-send already sent messages because sending is disabled; the user must compare mail state before enabling.
@@ -68,7 +83,8 @@ A compromised OS account is outside the achievable boundary: any same-user malwa
 
 - The website-analysis module is not implemented, so there is no user-controlled outbound URL fetcher in this build.
 - DNS checks use the OS resolver for domain names only, not arbitrary URLs.
-- AI base URLs are user-configured provider endpoints; they are not proxied through an app server and no request is made unless the user explicitly tests/generates.
+- AI base URLs and the Google OAuth token endpoint are fixed/configured provider endpoints; no arbitrary URL is proxied through an app server.
+- OAuth endpoints are constants in code; tests can inject loopback endpoints only in-process.
 
 ## AI and privacy
 
@@ -77,7 +93,7 @@ A compromised OS account is outside the achievable boundary: any same-user malwa
 - System prompt includes an explicit prompt-injection rule; email/imported/knowledge text is wrapped and labelled as DATA.
 - Generated text is stored as a draft (`reviewed=0`); no API path sends AI output automatically.
 - Usage/cost is tracked per provider; daily/monthly limits are checked before calls.
-- Gmail API data policy: because Gmail OAuth/Gmail API is not implemented, no Gmail data is sent to AI in this build. The future adapter must gate this.
+- Gmail API data policy: this build uses IMAP/SMTP XOAUTH2, not Gmail API. A future Gmail API adapter must gate AI transfers separately.
 
 ## Logging
 
@@ -88,9 +104,9 @@ A compromised OS account is outside the achievable boundary: any same-user malwa
 
 ## Remaining security work
 
-- macOS Keychain integration and notarized secret handling.
-- OAuth 2.0 PKCE loopback flow and token refresh.
+- macOS Keychain integration.
+- Live Google OAuth verification and a Gmail API minimal-scope adapter.
 - Signed public unsubscribe links (requires external HTTPS service, explicitly not deployed).
 - IMAP folder flag synchronization and IDLE.
-- Full CSP nonce-based style policy (currently inline styles are required by the email preview and design system).
-- Security review of third-party dependency versions in CI.
+- Full CSP nonce-based style policy (inline styles are required by the email preview and design system).
+- Security review of dependency versions in CI.
