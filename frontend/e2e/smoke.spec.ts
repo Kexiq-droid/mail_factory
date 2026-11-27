@@ -13,9 +13,23 @@ test.describe('MailPilot local shell', () => {
     })
 
     await page.goto(launchURL, { waitUntil: 'networkidle' })
-    const skip = page.getByText('Пропустить настройку', { exact: true })
-    if (await skip.isVisible().catch(() => false)) {
-      await skip.click()
+    const suffix = Date.now()
+    const start = page.getByRole('button', { name: 'Начать' })
+    if (await start.isVisible().catch(() => false)) {
+      await start.click()
+      await page.getByPlaceholder('Иван Петров').fill('Тест E2E')
+      await page.getByRole('button', { name: 'Дальше: компания' }).click()
+      await page.getByPlaceholder('ООО «Пример»').fill(`E2E Company ${suffix}`)
+      await page.getByRole('button', { name: 'Создать и продолжить' }).click()
+      await page.getByRole('button', { name: 'Позже', exact: true }).click()
+      await page.getByRole('button', { name: 'Продолжить без импорта' }).click()
+      await page.getByRole('button', { name: 'Позже', exact: true }).click()
+      await page.getByRole('button', { name: 'Открыть главную' }).click()
+    } else {
+      const skip = page.getByText('Пропустить настройку', { exact: true })
+      if (await skip.isVisible().catch(() => false)) {
+        await skip.click()
+      }
     }
     await expect(page.getByRole('heading', { name: 'Главная' })).toBeVisible()
     await expect(page.getByText('Оперативная сводка')).toBeVisible()
@@ -24,7 +38,6 @@ test.describe('MailPilot local shell', () => {
     await expect(page.getByRole('heading', { name: 'Контакты' })).toBeVisible()
     await page.getByRole('button', { name: 'Новый контакт' }).click()
     await expect(page.getByRole('heading', { name: 'Новый контакт' })).toBeVisible()
-    const suffix = Date.now()
     await page.getByPlaceholder('Иван').fill('Тест')
     await page.getByPlaceholder('Петров').fill(`Клиент${suffix}`)
     await page.getByPlaceholder('ivan@example.com').fill(`e2e-${suffix}@example.ru`)
