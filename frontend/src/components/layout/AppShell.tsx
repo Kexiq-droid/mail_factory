@@ -34,6 +34,7 @@ import { relativeTime } from '@/lib/format'
 import { useApp } from '@/app/AppProvider'
 import {
   Avatar,
+  Badge,
   Button,
   Dialog,
   DialogContent,
@@ -220,6 +221,7 @@ export function AppShell() {
             <span className="hidden text-[12px] text-faint sm:inline">Workspace</span>
             <ChevronRight className="hidden h-3 w-3 text-faint sm:inline" />
             <span className="truncate text-[13px] font-semibold tracking-[-0.01em]">{currentTitle}</span>
+            {bootstrap.demo ? <Badge variant="warning">демо</Badge> : null}
           </div>
           <div className="flex flex-1 justify-center px-2">
             <button

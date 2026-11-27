@@ -16,6 +16,7 @@ import (
 	"runtime"
 	"syscall"
 	"time"
+	_ "time/tzdata"
 
 	"github.com/gofrs/flock"
 	"github.com/mailpilot-app/mailpilot/internal/ai"
@@ -23,6 +24,7 @@ import (
 	"github.com/mailpilot-app/mailpilot/internal/backup"
 	"github.com/mailpilot-app/mailpilot/internal/config"
 	"github.com/mailpilot-app/mailpilot/internal/database"
+	"github.com/mailpilot-app/mailpilot/internal/demo"
 	"github.com/mailpilot-app/mailpilot/internal/engine"
 	"github.com/mailpilot-app/mailpilot/internal/logging"
 	"github.com/mailpilot-app/mailpilot/internal/mailservice"
@@ -86,6 +88,13 @@ func run(cfg config.Config) error {
 	}
 	defer db.Close()
 	st := store.New(db, vault, dirs.Root)
+	if cfg.Demo {
+		if err := demo.SeedIfEmpty(context.Background(), st); err != nil {
+			logger.Warn("demo seed failed", "error", err)
+		} else {
+			logger.Info("demo data ready")
+		}
+	}
 	auth, err := security.NewAuth()
 	if err != nil {
 		return err
