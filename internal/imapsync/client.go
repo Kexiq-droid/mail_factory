@@ -23,6 +23,7 @@ type Config struct {
 	OAuthToken string
 	AuthType   string
 	Timeout    time.Duration
+	TLSConfig  *tls.Config // test-only override; production uses verified TLS
 }
 
 type Folder struct {
@@ -53,6 +54,9 @@ func (cfg Config) addr() string {
 }
 
 func (cfg Config) tlsConfig() *tls.Config {
+	if cfg.TLSConfig != nil {
+		return cfg.TLSConfig.Clone()
+	}
 	return &tls.Config{ServerName: cfg.Host, MinVersion: tls.VersionTLS12}
 }
 
