@@ -1,5 +1,9 @@
 # User Guide
 
+## First run
+
+The first launch opens a seven-step local tutorial: welcome and navigation map, profile, company, first mailbox, base import, first campaign and a completion summary. Company and mailbox can be created without leaving the tutorial; import and campaign buttons open the real wizards. The tutorial does not send email and can be skipped. To repeat it later, open **Settings → About → Пройти заново**.
+
 ## Demo mode
 
 Run `MailPilot.exe --demo` (or `./MailPilot.app/Contents/MacOS/MailPilot --demo`) to use a separate **MailPilot Demo** data directory and seed a small synthetic dataset: three contacts, one company, one template, one workflow and one draft campaign. Demo contacts have no consent and no email account is connected, so nothing can be sent. Existing demo data is not overwritten. The top bar shows a **демо** badge. Never use demo addresses for real outreach.

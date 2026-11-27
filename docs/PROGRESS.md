@@ -104,7 +104,7 @@ Phase 8 (release preparation) is complete for a Windows local RC. Foundation, CR
 | `go fmt ./...` | applied, no remaining formatting changes |
 | `npm run lint` (tsc strict) | pass |
 | `npm run test` (Vitest) | 6 tests pass |
-| Playwright E2E | 1 smoke test passes: onboarding, contact creation, palette, theme, all routes, no browser errors |
+| Playwright E2E | 1 smoke test passes: full onboarding incl. company creation, contact creation, palette, theme, all routes, no browser errors |
 | Windows frontend + Go build | pass |
 | Windows GUI build with icon/manifest | pass |
 | Windows portable zip | pass (`dist/MailPilot-0.2.0-rc.1-windows-x64-portable.zip`) |
@@ -134,8 +134,8 @@ Phase 8 (release preparation) is complete for a Windows local RC. Foundation, CR
 Final Windows artifacts at verification time:
 
 ```
-portable zip : 8d48b550cd101744047f6f7b692554f1b587b87f593057080636ea28f0e4a40f
-MailPilot.exe: 417da2858ded95a462e6182a7edd2e2a8c5b15f5fb644075c059aae72881dc57
+portable zip : 763bc6012353b58fdb780e11f51ac36d60f7e0a1350fc3b6d3be7d9e7885102b
+MailPilot.exe: c4bc1922d8aa50e522b01d183d6aef0a5033763fd7904f429d007df552624208
 ```
 
 Hashes change whenever the frontend bundle or Go code changes; always use the current `dist/*.sha256` file, not this snapshot, for distribution.

@@ -34,6 +34,7 @@ Sessions are in memory and expire after 12 hours of inactivity or when the proce
 | POST | `/sending/resume` | resume queue after presence pause |
 | POST | `/sending/pause` | pause queue |
 | POST | `/onboarding/complete` | mark onboarding complete |
+| POST | `/onboarding/reset` | reopen the first-run tutorial without deleting data |
 | GET/PUT | `/settings` | allow-listed settings prefixes only |
 | GET | `/audit` | paginated audit log |
 | GET | `/options` | statuses/tags/fields/accounts/templates for forms |

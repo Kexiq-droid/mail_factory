@@ -8,6 +8,7 @@ Local RC milestone.
 
 ### Added
 
+- Personalized first-run tutorial with navigation map, inline company creation, first mailbox connection, import/campaign deep links and restart from Settings.
 - Template and ad-hoc compose/reply attachments with size/type limits and cleanup.
 - A/B campaign variants with frozen template versions and variant analytics.
 - Per-contact AI campaign drafts with single/batch approval and approved-draft send.
