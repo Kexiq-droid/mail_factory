@@ -95,7 +95,7 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 | macOS build | not performed (Windows host) |
 | Code signing/notarization | not performed (no certificates) |
 | 10k-contact load test | pass: 10,000 rows imported in 2.958s; list 6ms; FTS 1ms (opt-in test) |
-| 100k-event load test | not performed |
+| 100k-event load test | pass: 100,000 messages + 100,000 events inserted in 3.366s; counts 136ms |
 
 Final Windows artifacts at verification time:
 
@@ -109,13 +109,13 @@ Hashes change whenever the frontend bundle or Go code changes; always use the cu
 
 ## Current known limitations
 
-See `docs/KNOWN_ISSUES.md`. Gmail OAuth is implemented and mock-tested but not live-verified; Google app verification/Gmail API minimal scopes, live providers/IMAP, compose/reply attachments, AI campaign execution, public unsubscribe link, tracking, macOS signing and 100k-event performance proof remain.
+See `docs/KNOWN_ISSUES.md`. Gmail OAuth is implemented and mock-tested but not live-verified; Google app verification/Gmail API minimal scopes, live providers/IMAP, compose/reply attachments, AI campaign execution, public unsubscribe link, tracking, macOS signing, analytics-query latency and long-running memory proof remain.
 
 ## Next concrete action
 
 1. Perform user-approved live Google OAuth verification and test token refresh/revocation (P0).
 2. Decide on Gmail API minimal-scope adapter vs IMAP XOAUTH2 for public distribution (P0).
 3. Run user-approved live SMTP/IMAP smoke tests (P0); local TLS integration tests exist.
-4. Run a 100k-event queue/analytics load test and long-running memory measurement (P0); 10k import/list/FTS is measured.
+4. Run analytics-query latency and long-running memory measurements on the 100k dataset (P0); raw insert/count is measured.
 5. Execute macOS build on a Mac runner; sign/notarize if credentials are available.
 6. Implement compose/reply attachments, AI campaign execution and the public unsubscribe mechanism.

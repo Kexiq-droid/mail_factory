@@ -6,7 +6,7 @@ This file is deliberately blunt. Items are not hidden behind “future enhanceme
 
 1. **Gmail OAuth is implemented but not live-verified.** The PKCE loopback flow, token refresh, account creation and callback are covered by mock tests. No Google credentials or verified OAuth client were available; Google app verification for the `https://mail.google.com/` scope is still required for public distribution. Gmail API/minimal-scope adapter is not implemented.
 2. **No live provider verification.** Gmail, Yandex and Mail.ru were not tested with real accounts in development. Generic SMTP and IMAP sync are tested against local TLS fakes (including UID search/fetch), but not against a real provider.
-3. **100k-event performance proof is incomplete.** A 10k-contact import is now measured at 2.96s with list/FTS at a few milliseconds, but a 100k-event queue/analytics load test and long-running memory measurement have not been run.
+3. **Analytics-query and long-running memory proof is incomplete.** A 10k import is 2.96s, and 100k messages + 100k events insert in 3.37s with counts in 136ms. Analytics-query latency and long-running memory were not profiled.
 4. **macOS build untested.** Scripts and CI config exist; no macOS host was available. Signing/notarization not performed.
 5. **Windows build is unsigned.** SmartScreen warning is expected.
 6. **Outbound attachments are implemented for campaign templates only.** Compose/reply attachment picking is still pending, and uploads are not antivirus-scanned.
@@ -21,7 +21,7 @@ This file is deliberately blunt. Items are not hidden behind “future enhanceme
 12. **IMAP sync folder scope is INBOX only.** Sent/drafts/archive/spam flags are local only. A basic UID fetch is integration-tested against a TLS fake; UIDVALIDITY reset and live folders are not.
 13. **DeliveryUnknown reconciliation with Sent folder/provider confirmation is not implemented.** A manual accept/retry/cancel decision is available.
 14. **Campaign pause/resume nuance:** pending scheduled messages are rescheduled and preserved, but a message already in `sending` at pause time can still complete. The engine cannot recall an SMTP transaction.
-15. **Import is synchronous** and now uses a single transaction (~3s for 10k on the development host), but it has no cancellation and 100k-event analytics is untested.
+15. **Import is synchronous** and now uses a single transaction (~3s for 10k on the development host), but it has no cancellation.
 16. **Custom-field editing for companies is partial**; contact custom fields are supported in the form, company custom fields only through data/API.
 17. **Saved views are API-only**; no management UI yet.
 18. **No campaign test send in wizard**; test email exists on the account page.
