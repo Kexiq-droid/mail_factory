@@ -28,7 +28,11 @@ All notable changes to this local build.
 - Windows GUI build, icon, manifest, portable zip; macOS build scripts and CI.
 - Documentation suite and Playwright smoke test.
 
-### Fixed during development
+### Performance/fixes during development
+
+- Replaced per-contact import transactions with a single savepoint-based batch; 10k CSV import dropped from minutes to 2.96s.
+- Fixed self-deadlocking audit writes inside company/campaign/template/workflow transactions (each audit waited for the write lock).
+
 
 - DPAPI key material was returned from freed memory.
 - `waiting_send` contacts were excluded from the engine due query.
@@ -38,4 +42,4 @@ All notable changes to this local build.
 
 ### Known limitations
 
-See `docs/KNOWN_ISSUES.md`: live Google/provider verification, Gmail API minimal scopes, outbound attachments, A/B testing, AI campaign execution, public unsubscribe service, tracking module, macOS signing and 10k load proof.
+See `docs/KNOWN_ISSUES.md`: live Google/provider verification, Gmail API minimal scopes, outbound attachments, A/B testing, AI campaign execution, public unsubscribe service, tracking module, macOS signing and 100k-event load proof.

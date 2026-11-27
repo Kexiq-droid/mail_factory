@@ -38,6 +38,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.0-dev
 | Google OAuth | `internal/oauth/oauth_test.go`, `internal/store/oauth_test.go`, `internal/api/server_test.go` | PKCE/state, token exchange/refresh/userinfo, encrypted refresh, one-time state, full start→callback→account creation flow against a local fake provider |
 | IMAP TLS | `internal/imapsync/client_test.go`, `client_fetch_test.go` | TLS connect, LOGIN, SELECT/UIDVALIDITY, LIST, UID SEARCH + BODY[] fetch against a local TLS IMAP fake |
 | Backup | `internal/backup/service_test.go` | zip archive, DB snapshot, encrypted secret removed, attachment directory |
+| Load import | `internal/importer/load_test.go` | opt-in 10k contacts / 500 companies; parse/import/list/FTS timings |
 | Mail parsing | `internal/mailservice/service_test.go` | MIME text/attachment, sanitization, unsubscribe class, not-interested class |
 
 ### Frontend
@@ -57,6 +58,21 @@ powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.0-dev
 - Windows GUI build — produced successfully with icon/manifest.
 - `scripts/build.ps1` — verified later in release pass.
 - macOS build — **not executed** on Windows; CI configuration prepared.
+
+## Load test (opt-in)
+
+```powershell
+$env:MAILPILOT_LOAD_TEST='1'
+go test ./internal/importer -run TestLoadImport10k -v -count=1
+```
+
+Measured on this Windows host after the transactional-audit fix:
+
+```
+rows=10000 parse=28ms import=2.958s list_first_100=6ms fts_search=1ms total=1
+```
+
+The test creates 10,000 contacts and 500 companies in a temporary database. It is skipped in the default suite because it is a measurement, not a fast regression test. A 100,000-event analytics/queue load test has not been run yet.
 
 ## What is intentionally not tested
 
@@ -81,6 +97,6 @@ Do not claim `RELEASE_READY` until:
 
 1. Live provider smoke tests are performed with user-approved credentials.
 2. IMAP sync is exercised against a live account; local TLS/UID fetch is already covered by tests.
-3. 10k/100k performance measurements are recorded.
+3. 10k measurement is recorded; 100k-event analytics/queue measurements still need to be recorded.
 4. macOS builds and signing are verified.
 5. The known critical gaps in `KNOWN_ISSUES.md` are closed.

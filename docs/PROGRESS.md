@@ -90,13 +90,14 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 | Real SMTP/IMAP provider test | not performed (no credentials; policy) |
 | macOS build | not performed (Windows host) |
 | Code signing/notarization | not performed (no certificates) |
-| 10k/100k load test | not performed |
+| 10k-contact load test | pass: 10,000 rows imported in 2.958s; list 6ms; FTS 1ms (opt-in test) |
+| 100k-event load test | not performed |
 
 Final Windows artifacts at verification time:
 
 ```
-portable zip : 6eeb0402ded378657b575d4257d3f36f01cb36a624d1f9934f1e8a71f8afcc2e
-MailPilot.exe: b5582b1aca7062f9c05efec7ccbddc6606b4557fa9736aa7a410d02528a0d8c9
+portable zip : bbac8bbb3bc60b3ea17805a1ae47aee9388fdfc3a93aabfc6d2f7ad661b9e013
+MailPilot.exe: 245f13650c1ce5f7d4a7d2c1a320d8d13f00f4646c1e77ff2231fab2574058f5
 ```
 
 Hashes change whenever the frontend bundle or Go code changes; always use the current `dist/*.sha256` file, not this snapshot, for distribution.
@@ -104,13 +105,13 @@ Hashes change whenever the frontend bundle or Go code changes; always use the cu
 
 ## Current known limitations
 
-See `docs/KNOWN_ISSUES.md`. Gmail OAuth is implemented and mock-tested but not live-verified; Google app verification/Gmail API minimal scopes, live providers/IMAP, outbound attachments, A/B testing, AI campaign execution, public unsubscribe link, tracking, macOS signing and 10k performance proof remain.
+See `docs/KNOWN_ISSUES.md`. Gmail OAuth is implemented and mock-tested but not live-verified; Google app verification/Gmail API minimal scopes, live providers/IMAP, outbound attachments, A/B testing, AI campaign execution, public unsubscribe link, tracking, macOS signing and 100k-event performance proof remain.
 
 ## Next concrete action
 
 1. Perform user-approved live Google OAuth verification and test token refresh/revocation (P0).
 2. Decide on Gmail API minimal-scope adapter vs IMAP XOAUTH2 for public distribution (P0).
 3. Run user-approved live SMTP/IMAP smoke tests (P0); local TLS integration tests exist.
-4. Run 10k import/100k event performance test and record numbers (P0).
+4. Run a 100k-event queue/analytics load test and long-running memory measurement (P0); 10k import/list/FTS is measured.
 5. Execute macOS build on a Mac runner; sign/notarize if credentials are available.
 6. Implement outbound attachments, A/B testing, AI campaign execution and the public unsubscribe mechanism.

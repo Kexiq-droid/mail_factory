@@ -6,7 +6,7 @@ Priority ordering is by user safety and release readiness, not by UI polish.
 
 1. **Live Google OAuth verification** with a real OAuth client; verify refresh/revocation and decide on Gmail API minimal scopes vs IMAP XOAUTH2 for public distribution.
 2. **Live IMAP/SMTP provider smoke test** with user approval; local TLS IMAP/SMTP integration tests exist.
-3. **10k contacts / 100k event performance test** (import, table, analytics, startup, memory) and fixes.
+3. **100k event performance test** (queue, analytics, startup, long-running memory); 10k import/list/FTS is measured at ~3s / <10ms.
 4. **macOS build execution**, app bundle validation, signing/notarization on a Mac.
 5. **Windows Authenticode signing** and installer.
 6. **Outbound attachments** from templates/replies, attachment size/virus-scan policy.

@@ -29,7 +29,7 @@ Status legend: ✅ done and verified, 🟡 implemented but not fully verified, �
 - ✅ Excel/XLS/CSV parser, header detection, import wizard.
 - ✅ Duplicate modes, custom fields, error report.
 - ✅ Server pagination, table/kanban, bulk actions, export.
-- 🟡 10k-import performance and saved-view UI.
+- ✅ 10k import/list/FTS measured; 🟡 saved-view UI and 100k events.
 - ⬜ Company custom-field editor, advanced segment builder.
 
 ## Phase 3 — Email core
