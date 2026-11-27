@@ -211,6 +211,12 @@ export function SettingsPage() {
                 <Field label="Публичный URL отписки" className="col-span-2" hint="HTTPS reverse proxy/tunnel к этому приложению, например https://mail.company.ru. Без него List-Unsubscribe не добавляется.">
                   <Input value={values['unsubscribe.public_base_url'] ?? ''} onChange={(event) => set('unsubscribe.public_base_url', event.target.value)} placeholder="https://mail.company.ru" />
                 </Field>
+                <div className="col-span-2 border-t border-line pt-3">
+                  <ToggleRow title="Tracking открытий и переходов" description="Добавляет пиксель и redirect-ссылки в кампанейские письма. Требует публичный HTTPS URL и явного согласия на tracking." checked={values['tracking.enabled'] === 'true'} onChange={(checked) => set('tracking.enabled', String(checked))} />
+                  <Field label="Публичный URL tracking" hint="Может совпадать с URL отписки; нужен только при включённом tracking.">
+                    <Input value={values['tracking.public_base_url'] ?? ''} onChange={(event) => set('tracking.public_base_url', event.target.value)} placeholder="https://mail.company.ru" />
+                  </Field>
+                </div>
               </div>
               <div className="mt-4 rounded-md border border-warning/25 bg-warning/[0.06] px-3 py-2 text-[10.5px] leading-relaxed text-warning">
                 При закрытии всех вкладок приложение приостанавливает отправку. Возобновление выполняется явно из верхней панели.

@@ -141,6 +141,20 @@ export function AnalyticsPage() {
             </Card>
           ) : null}
 
+          <Card>
+            <CardHeader>
+              <div>
+                <CardTitle>Открытия и переходы</CardTitle>
+                <p className="mt-0.5 text-[11px] text-muted">Опциональный tracking; данные только при настроенном публичном URL</p>
+              </div>
+              <Badge variant="outline">tracking</Badge>
+            </CardHeader>
+            <CardContent className="grid grid-cols-2 gap-3">
+              <Metric label="Открытия" value={num(data.tracking?.opens ?? 0)} />
+              <Metric label="Переходы" value={num(data.tracking?.clicks ?? 0)} />
+            </CardContent>
+          </Card>
+
           <div className="grid gap-4 xl:grid-cols-2">
             <Card className="overflow-hidden">
               <CardHeader><CardTitle>Эффективность аккаунтов</CardTitle></CardHeader>

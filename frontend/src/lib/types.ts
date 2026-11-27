@@ -619,6 +619,7 @@ export interface AnalyticsData {  period: string
   accounts: { id: ID; email: string; sent: number; replies: number; bounced: number; errors: number; daily_limit: number; health: number | null }[]
   templates: { id: ID; name: string; used: number; replies: number; positive: number; unsubscribes: number }[]
   ab: { variant: string; sent: number; replies: number; positive: number; reply_rate: number }[]
+  tracking: { opens: number; clicks: number }
   ai: { requests: number; prompt_tokens: number; completion_tokens: number; cost_usd: number; models: string[] }
 }
 
