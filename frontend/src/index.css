@@ -1,0 +1,243 @@
+@import '@fontsource-variable/manrope/index.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --canvas: 246 245 241;
+  --surface: 255 255 255;
+  --elevated: 251 250 247;
+  --ink: 20 22 27;
+  --muted: 98 104 116;
+  --faint: 143 148 158;
+  --line: 226 223 215;
+  --accent: 211 76 37;
+  --accent-ink: 255 255 255;
+  --success: 31 122 79;
+  --warning: 176 112 16;
+  --danger: 190 50 51;
+  --info: 45 102 166;
+  --ring: 211 76 37;
+  color-scheme: light;
+}
+
+.dark {
+  --canvas: 11 12 14;
+  --surface: 18 20 23;
+  --elevated: 24 26 31;
+  --ink: 234 232 227;
+  --muted: 158 163 173;
+  --faint: 112 118 128;
+  --line: 40 43 50;
+  --accent: 255 108 62;
+  --accent-ink: 20 12 8;
+  --success: 77 186 128;
+  --warning: 230 168 68;
+  --danger: 240 110 108;
+  --info: 110 161 220;
+  --ring: 255 108 62;
+  color-scheme: dark;
+}
+
+* {
+  border-color: rgb(var(--line));
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: rgb(var(--canvas));
+  color: rgb(var(--ink));
+  font-family: 'Manrope Variable', 'Manrope', 'Segoe UI', sans-serif;
+  font-feature-settings: 'ss01' 1, 'ss02' 1, 'cv11' 1;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+}
+
+::selection {
+  background: rgb(var(--accent) / 0.22);
+}
+
+button,
+a,
+[role='button'],
+select,
+summary {
+  cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid rgb(var(--ring) / 0.75);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--faint) / 0.3);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--faint) / 0.5);
+  background-clip: content-box;
+}
+
+.numeric {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.eyebrow {
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(var(--faint));
+  font-weight: 650;
+}
+
+.hairline {
+  border-color: rgb(var(--line) / 0.9);
+}
+
+.grid-paper {
+  background-image:
+    linear-gradient(to right, rgb(var(--line) / 0.32) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--line) / 0.32) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
+}
+
+.focus-ring {
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas;
+}
+
+.scroll-area {
+  scrollbar-gutter: stable;
+}
+
+.prose-mail {
+  color: rgb(var(--ink));
+  line-height: 1.65;
+  font-size: 14px;
+}
+.prose-mail a {
+  color: rgb(var(--accent));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.prose-mail h1 {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 18px 0 8px;
+}
+.prose-mail h2 {
+  font-size: 18px;
+  font-weight: 650;
+  margin: 16px 0 6px;
+}
+.prose-mail p {
+  margin: 8px 0;
+}
+.prose-mail ul,
+.prose-mail ol {
+  margin: 8px 0;
+  padding-left: 22px;
+}
+.prose-mail ul {
+  list-style: disc;
+}
+.prose-mail ol {
+  list-style: decimal;
+}
+.prose-mail blockquote {
+  border-left: 2px solid rgb(var(--accent));
+  margin: 12px 0;
+  padding-left: 14px;
+  color: rgb(var(--muted));
+}
+.prose-mail table {
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 13px;
+}
+.prose-mail td,
+.prose-mail th {
+  border: 1px solid rgb(var(--line));
+  padding: 6px 10px;
+}
+
+.ProseMirror {
+  min-height: 320px;
+  outline: none;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.ProseMirror p.is-editor-empty:first-child::before {
+  color: rgb(var(--faint));
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+.ProseMirror > * + * {
+  margin-top: 0.65em;
+}
+.ProseMirror h1 {
+  font-size: 22px;
+  font-weight: 700;
+}
+.ProseMirror h2 {
+  font-size: 18px;
+  font-weight: 650;
+}
+.ProseMirror ul {
+  list-style: disc;
+  padding-left: 22px;
+}
+.ProseMirror ol {
+  list-style: decimal;
+  padding-left: 22px;
+}
+.ProseMirror blockquote {
+  border-left: 2px solid rgb(var(--accent));
+  padding-left: 12px;
+  color: rgb(var(--muted));
+}
+.ProseMirror a {
+  color: rgb(var(--accent));
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
