@@ -5,7 +5,7 @@ This file is deliberately blunt. Items are not hidden behind “future enhanceme
 ## Critical / release-blocking
 
 1. **Gmail OAuth is implemented but not live-verified.** The PKCE loopback flow, token refresh, account creation and callback are covered by mock tests. No Google credentials or verified OAuth client were available; Google app verification for the `https://mail.google.com/` scope is still required for public distribution. Gmail API/minimal-scope adapter is not implemented.
-2. **No live provider verification.** Gmail, Yandex and Mail.ru were not tested with real accounts in development. Generic SMTP was tested with a local TLS fake; IMAP sync was not exercised against a real IMAP server.
+2. **No live provider verification.** Gmail, Yandex and Mail.ru were not tested with real accounts in development. Generic SMTP and IMAP sync are tested against local TLS fakes (including UID search/fetch), but not against a real provider.
 3. **No 10k/100k performance proof.** Schema/indexes are designed for it, but no load test was run. Import loops per contact and may be slow at 10k.
 4. **macOS build untested.** Scripts and CI config exist; no macOS host was available. Signing/notarization not performed.
 5. **Windows build is unsigned.** SmartScreen warning is expected.
@@ -18,7 +18,7 @@ This file is deliberately blunt. Items are not hidden behind “future enhanceme
 ## High
 
 11. **macOS Keychain not implemented**; non-Windows uses a file key with restricted permissions.
-12. **IMAP sync folder scope is INBOX only.** Sent/drafts/archive/spam flags are local only. UIDVALIDITY reset is implemented but not integration-tested.
+12. **IMAP sync folder scope is INBOX only.** Sent/drafts/archive/spam flags are local only. A basic UID fetch is integration-tested against a TLS fake; UIDVALIDITY reset and live folders are not.
 13. **DeliveryUnknown reconciliation with Sent folder/provider confirmation is not implemented.** A manual accept/retry/cancel decision is available.
 14. **Campaign pause/resume nuance:** pending scheduled messages are rescheduled and preserved, but a message already in `sending` at pause time can still complete. The engine cannot recall an SMTP transaction.
 15. **Import is synchronous** and per-row; UI remains responsive via async fetch but a 10k import may take long. No cancellation.

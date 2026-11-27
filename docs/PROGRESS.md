@@ -86,6 +86,7 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 | Backup sanitization test | pass |
 | Local TLS SMTP send test | pass |
 | Google OAuth mock flow | pass (PKCE/state, exchange, refresh, callback, account creation) |
+| IMAP TLS integration | pass (TLS connect, LOGIN, SELECT, LIST, UID SEARCH + BODY[] fetch) |
 | Real SMTP/IMAP provider test | not performed (no credentials; policy) |
 | macOS build | not performed (Windows host) |
 | Code signing/notarization | not performed (no certificates) |
@@ -111,6 +112,6 @@ See `docs/KNOWN_ISSUES.md`. Gmail OAuth is implemented and mock-tested but not l
 2. Rebuild `dist/`.
 3. Perform user-approved live Google OAuth verification and test token refresh/revocation (P0).
 4. Decide on Gmail API minimal-scope adapter vs IMAP XOAUTH2 for public distribution (P0).
-5. Add IMAP TLS integration test and run user-approved live SMTP/IMAP smoke tests (P0).
+5. Run user-approved live SMTP/IMAP smoke tests (P0); local TLS integration tests exist.
 6. Run 10k import/100k event performance test and record numbers (P0).
 7. Execute macOS build on a Mac runner; sign/notarize if credentials are available.

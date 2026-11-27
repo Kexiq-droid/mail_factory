@@ -5,7 +5,7 @@ Priority ordering is by user safety and release readiness, not by UI polish.
 ## P0 — release blockers
 
 1. **Live Google OAuth verification** with a real OAuth client; verify refresh/revocation and decide on Gmail API minimal scopes vs IMAP XOAUTH2 for public distribution.
-2. **IMAP integration test** with a TLS IMAP test server and a live-provider smoke test with user approval.
+2. **Live IMAP/SMTP provider smoke test** with user approval; local TLS IMAP/SMTP integration tests exist.
 3. **10k contacts / 100k event performance test** (import, table, analytics, startup, memory) and fixes.
 4. **macOS build execution**, app bundle validation, signing/notarization on a Mac.
 5. **Windows Authenticode signing** and installer.
