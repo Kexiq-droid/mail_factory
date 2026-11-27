@@ -175,14 +175,22 @@ func (s *Store) UpdateTemplate(ctx context.Context, id int64, in TemplateInput) 
 		return nil, err
 	}
 	defer func() { _ = tx.Rollback() }()
+	var oldVersionID int64
+	_ = tx.QueryRowContext(ctx, `SELECT id FROM template_versions WHERE template_id=? AND version=?`, id, current.CurrentVersion).
+		Scan(&oldVersionID)
 	if _, err := tx.ExecContext(ctx, `UPDATE templates SET name=?,category=?,subject=?,body_html=?,body_text=?,format=?,
 		is_favorite=?,current_version=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?`,
 		CleanString(in.Name, 160), CleanString(in.Category, 80), CleanString(in.Subject, 500), bodyHTML,
 		in.BodyText, in.Format, in.IsFavorite, next, id); err != nil {
 		return nil, err
 	}
-	if _, err := tx.ExecContext(ctx, `INSERT INTO template_versions(template_id,version,subject,body_html,body_text,format)
-		VALUES(?,?,?,?,?,?)`, id, next, CleanString(in.Subject, 500), bodyHTML, in.BodyText, in.Format); err != nil {
+	versionRes, err := tx.ExecContext(ctx, `INSERT INTO template_versions(template_id,version,subject,body_html,body_text,format)
+		VALUES(?,?,?,?,?,?)`, id, next, CleanString(in.Subject, 500), bodyHTML, in.BodyText, in.Format)
+	if err != nil {
+		return nil, err
+	}
+	newVersionID, _ := versionRes.LastInsertId()
+	if err := copyTemplateAttachmentsTx(ctx, tx, id, oldVersionID, newVersionID); err != nil {
 		return nil, err
 	}
 	auditTx(ctx, tx, "template.updated", "template", id, fmt.Sprintf(`{"version":%d}`, next))

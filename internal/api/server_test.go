@@ -5,11 +5,13 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"mime/multipart"
 	"net"
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
 	"net/url"
+	"strconv"
 	"testing"
 	"time"
 
@@ -221,6 +223,67 @@ func TestLaunchAuthCSRFAndHostProtection(t *testing.T) {
 	if !found {
 		t.Fatalf("OAuth account was not created: %+v", accounts)
 	}
+
+	// Template attachment upload, list, blocked executable and delete.
+	resp = doJSON(t, client, base+"/api/templates", http.MethodPost, []byte(`{"name":"Attachment test","subject":"Hi","body_html":"<p>Hi</p>","body_text":"Hi","format":"multipart"}`), boot.CSRF)
+	if resp.StatusCode != http.StatusCreated {
+		data, _ := io.ReadAll(resp.Body)
+		t.Fatalf("create template status = %d body=%s", resp.StatusCode, data)
+	}
+	var template store.Template
+	decodeResponse(t, resp, &template)
+	upload := func(filename string) *http.Response {
+		var body bytes.Buffer
+		writer := multipart.NewWriter(&body)
+		part, err := writer.CreateFormFile("file", filename)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, _ = part.Write([]byte("attachment body"))
+		_ = writer.Close()
+		req, err := http.NewRequest(http.MethodPost, base+"/api/templates/"+strconv.FormatInt(template.ID, 10)+"/attachments", &body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		req.Header.Set("Content-Type", writer.FormDataContentType())
+		req.Header.Set("X-CSRF-Token", boot.CSRF)
+		resp, err := client.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return resp
+	}
+	resp = upload("report.pdf")
+	if resp.StatusCode != http.StatusCreated {
+		data, _ := io.ReadAll(resp.Body)
+		t.Fatalf("upload attachment status = %d body=%s", resp.StatusCode, data)
+	}
+	var attachment store.TemplateAttachment
+	decodeResponse(t, resp, &attachment)
+	if attachment.Filename != "report.pdf" || attachment.Size != 15 {
+		t.Fatalf("unexpected attachment %+v", attachment)
+	}
+	resp = doJSON(t, client, base+"/api/templates/"+strconv.FormatInt(template.ID, 10)+"/attachments", http.MethodGet, nil, "")
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("list attachments status = %d", resp.StatusCode)
+	}
+	var attachments []store.TemplateAttachment
+	decodeResponse(t, resp, &attachments)
+	if len(attachments) != 1 {
+		t.Fatalf("expected one attachment, got %+v", attachments)
+	}
+	resp = upload("payload.exe")
+	if resp.StatusCode != http.StatusUnprocessableEntity {
+		data, _ := io.ReadAll(resp.Body)
+		t.Fatalf("executable upload status = %d body=%s", resp.StatusCode, data)
+	}
+	resp.Body.Close()
+	resp = doJSON(t, client, base+"/api/templates/"+strconv.FormatInt(template.ID, 10)+"/attachments/"+strconv.FormatInt(attachment.ID, 10), http.MethodDelete, nil, boot.CSRF)
+	if resp.StatusCode != http.StatusOK {
+		data, _ := io.ReadAll(resp.Body)
+		t.Fatalf("delete attachment status = %d body=%s", resp.StatusCode, data)
+	}
+	resp.Body.Close()
 }
 
 func doJSON(t *testing.T, client *http.Client, url, method string, body []byte, csrf string) *http.Response {

@@ -7,6 +7,8 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
@@ -377,11 +379,18 @@ func (e *Engine) executeSend(ctx context.Context, item store.DueCampaignContact,
 			e.notify(ctx, "account_missing", "Нет доступного аккаунта", err.Error(), "campaign", item.CampaignID)
 			return
 		}
+		currentVersion, _ := e.store.CurrentTemplateVersionID(ctx, templateID)
+		attachmentsJSON, attErr := e.attachmentsJSON(ctx, templateID, currentVersion)
+		if attErr != nil {
+			_ = e.store.SetCampaignContactState(ctx, item.CampaignID, item.ContactID, "failed", node.Key, "", "", "")
+			e.notify(ctx, "attachment_failed", "Вложения недоступны", attErr.Error(), "campaign", item.CampaignID)
+			return
+		}
 		idempotency := fmt.Sprintf("campaign:%d:contact:%d:node:%s:v%d", item.CampaignID, item.ContactID, node.Key, campaign.CurrentVersion)
 		msgID, _, err := e.store.EnqueueOutbound(ctx, store.EnqueueMessage{
 			IdempotencyKey: idempotency, CampaignID: &item.CampaignID, ContactID: &item.ContactID,
 			AccountID: account.ID, Kind: "campaign", ToEmail: contact.Email, FromEmail: account.Email,
-			Subject: r.Subject, BodyHTML: r.HTML, BodyText: r.Text, ScheduledAt: store.NowUTC(),
+			Subject: r.Subject, BodyHTML: r.HTML, BodyText: r.Text, AttachmentsJSON: attachmentsJSON, ScheduledAt: store.NowUTC(),
 		})
 		if err != nil {
 			e.setError(err)
@@ -402,18 +411,89 @@ func (e *Engine) executeSend(ctx context.Context, item store.DueCampaignContact,
 		e.notify(ctx, "account_missing", "Нет доступного аккаунта", err.Error(), "campaign", item.CampaignID)
 		return
 	}
+	attachmentsJSON, attErr := e.attachmentsJSON(ctx, version.TemplateID, version.ID)
+	if attErr != nil {
+		_ = e.store.SetCampaignContactState(ctx, item.CampaignID, item.ContactID, "failed", node.Key, "", "", "")
+		e.notify(ctx, "attachment_failed", "Вложения недоступны", attErr.Error(), "campaign", item.CampaignID)
+		return
+	}
 	idempotency := fmt.Sprintf("campaign:%d:contact:%d:node:%s:v%d", item.CampaignID, item.ContactID, node.Key, campaign.CurrentVersion)
 	msgID, _, err := e.store.EnqueueOutbound(ctx, store.EnqueueMessage{
 		IdempotencyKey: idempotency, CampaignID: &item.CampaignID, ContactID: &item.ContactID,
 		AccountID: account.ID, TemplateVersionID: &version.ID, Kind: "campaign",
 		ToEmail: contact.Email, FromEmail: account.Email, Subject: rendered.Subject,
-		BodyHTML: rendered.HTML, BodyText: rendered.Text, ScheduledAt: store.NowUTC(),
+		BodyHTML: rendered.HTML, BodyText: rendered.Text, AttachmentsJSON: attachmentsJSON, ScheduledAt: store.NowUTC(),
 	})
 	if err != nil {
 		e.setError(err)
 		return
 	}
 	_ = e.store.SetCampaignContactState(ctx, item.CampaignID, item.ContactID, "waiting_send", node.Key, "", "", strconv.FormatInt(msgID, 10))
+}
+
+type queuedAttachment struct {
+	Filename    string `json:"filename"`
+	ContentType string `json:"content_type"`
+	StoragePath string `json:"storage_path"`
+}
+
+func (e *Engine) attachmentsJSON(ctx context.Context, templateID, versionID int64) (string, error) {
+	if versionID == 0 {
+		return "[]", nil
+	}
+	items, err := e.store.TemplateAttachments(ctx, templateID, versionID)
+	if err != nil {
+		return "", err
+	}
+	out := make([]queuedAttachment, 0, len(items))
+	for _, item := range items {
+		out = append(out, queuedAttachment{Filename: item.Filename, ContentType: item.ContentType, StoragePath: item.StoragePath})
+	}
+	raw, err := json.Marshal(out)
+	if err != nil {
+		return "", err
+	}
+	return string(raw), nil
+}
+
+func loadQueuedAttachments(dataDir, raw string) ([]mailer.Attachment, error) {
+	var refs []queuedAttachment
+	if strings.TrimSpace(raw) == "" || raw == "[]" {
+		return nil, nil
+	}
+	if err := json.Unmarshal([]byte(raw), &refs); err != nil {
+		return nil, errors.New("invalid queued attachment metadata")
+	}
+	root, err := filepath.Abs(dataDir)
+	if err != nil {
+		return nil, err
+	}
+	root = filepath.Clean(root) + string(os.PathSeparator)
+	out := make([]mailer.Attachment, 0, len(refs))
+	var total int64
+	for _, ref := range refs {
+		abs, err := filepath.Abs(filepath.Join(dataDir, filepath.FromSlash(ref.StoragePath)))
+		if err != nil || !strings.HasPrefix(abs, root) {
+			return nil, errors.New("invalid queued attachment path")
+		}
+		info, err := os.Stat(abs)
+		if err != nil {
+			return nil, fmt.Errorf("attachment %q is missing", ref.Filename)
+		}
+		if info.IsDir() || info.Size() > 25<<20 {
+			return nil, fmt.Errorf("attachment %q is invalid or too large", ref.Filename)
+		}
+		total += info.Size()
+		if total > 40<<20 {
+			return nil, errors.New("outbound attachments exceed 40 MB")
+		}
+		data, err := os.ReadFile(abs)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, mailer.Attachment{Filename: ref.Filename, ContentType: ref.ContentType, Data: data})
+	}
+	return out, nil
 }
 
 func (e *Engine) executeCondition(ctx context.Context, item store.DueCampaignContact, snap *store.CampaignSnapshot, node store.WorkflowNode) {
@@ -630,9 +710,15 @@ func (e *Engine) sendOne(ctx context.Context, msg *store.ClaimedMessage) error {
 		_ = e.store.RescheduleOutbound(ctx, msg.ID, last.Add(time.Duration(interval)*time.Second), "Соблюдение интервала между письмами")
 		return nil
 	}
+	attachments, err := loadQueuedAttachments(e.store.DataDir, msg.AttachmentsJSON)
+	if err != nil {
+		_ = e.store.MarkOutboundResult(ctx, msg.ID, "failed", "Вложения: "+err.Error(), 0, "")
+		return err
+	}
 	mailMsg := mailer.Message{
 		From: account.Email, FromName: account.DisplayName, To: msg.ToEmail, Subject: msg.Subject,
 		HTML: msg.BodyHTML, Text: msg.BodyText, MessageID: msg.MessageID, InReplyTo: msg.InReplyTo,
+		Attachments: attachments,
 	}
 	var refs []string
 	_ = json.Unmarshal([]byte(msg.ReferencesJSON), &refs)

@@ -3,6 +3,8 @@ package engine
 import (
 	"context"
 	"database/sql"
+	"os"
+	"path/filepath"
 	"strconv"
 	"testing"
 	"time"
@@ -72,6 +74,22 @@ func TestCampaignEndToEndWithFakeSender(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	versionID, err := st.CurrentTemplateVersionID(ctx, template.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	attachmentRel := filepath.ToSlash(filepath.Join("attachments", "outbound", "test", "report.txt"))
+	attachmentAbs, _ := dirs.SafeJoin(dirs.Root, attachmentRel)
+	_ = os.MkdirAll(filepath.Dir(attachmentAbs), 0o700)
+	if err := os.WriteFile(attachmentAbs, []byte("attachment body"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.AddTemplateAttachment(ctx, store.TemplateAttachmentInput{
+		TemplateID: template.ID, TemplateVersionID: versionID, Filename: "report.txt",
+		ContentType: "text/plain", Size: 15, SHA256: "test", StoragePath: attachmentRel,
+	}); err != nil {
+		t.Fatal(err)
+	}
 	workflow, err := st.CreateWorkflow(ctx, store.WorkflowInput{
 		Name: "Test flow", Status: "active",
 		Nodes: []store.WorkflowNode{
@@ -112,6 +130,9 @@ func TestCampaignEndToEndWithFakeSender(t *testing.T) {
 		}
 		if msg.Subject != "Привет, Иван" {
 			t.Errorf("unexpected subject %q", msg.Subject)
+		}
+		if len(msg.Attachments) != 1 || msg.Attachments[0].Filename != "report.txt" || string(msg.Attachments[0].Data) != "attachment body" {
+			t.Errorf("attachment was not delivered: %+v", msg.Attachments)
 		}
 		return mailer.Result{Accepted: true, Code: 250}
 	}

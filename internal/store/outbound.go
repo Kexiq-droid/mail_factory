@@ -80,20 +80,21 @@ func (s *Store) EnqueueOutbound(ctx context.Context, msg EnqueueMessage) (int64,
 }
 
 type ClaimedMessage struct {
-	ID             int64
-	CampaignID     *int64
-	ContactID      *int64
-	AccountID      int64
-	ToEmail        string
-	FromEmail      string
-	Subject        string
-	BodyHTML       string
-	BodyText       string
-	MessageID      string
-	InReplyTo      string
-	ReferencesJSON string
-	IdempotencyKey string
-	Attempts       int
+	ID              int64
+	CampaignID      *int64
+	ContactID       *int64
+	AccountID       int64
+	ToEmail         string
+	FromEmail       string
+	Subject         string
+	BodyHTML        string
+	BodyText        string
+	AttachmentsJSON string
+	MessageID       string
+	InReplyTo       string
+	ReferencesJSON  string
+	IdempotencyKey  string
+	Attempts        int
 }
 
 func (s *Store) ClaimOutbound(ctx context.Context, lease time.Duration) (*ClaimedMessage, error) {
@@ -108,12 +109,12 @@ func (s *Store) ClaimOutbound(ctx context.Context, lease time.Duration) (*Claime
 			  AND (scheduled_at IS NULL OR scheduled_at='' OR scheduled_at<=?)
 			ORDER BY scheduled_at,id LIMIT 1
 		)
-		RETURNING id,campaign_id,contact_id,account_id,to_email,COALESCE(from_email,''),subject,body_html,body_text,
+		RETURNING id,campaign_id,contact_id,account_id,to_email,COALESCE(from_email,''),subject,body_html,body_text,attachments_json,
 			message_id,COALESCE(in_reply_to,''),references_json,idempotency_key,attempts`,
 		leaseUntil, NowUTC(), now.Format("2006-01-02T15:04:05.000Z"), now.Format("2006-01-02T15:04:05.000Z"))
 	var msg ClaimedMessage
 	err := row.Scan(&msg.ID, &msg.CampaignID, &msg.ContactID, &msg.AccountID, &msg.ToEmail, &msg.FromEmail, &msg.Subject,
-		&msg.BodyHTML, &msg.BodyText, &msg.MessageID, &msg.InReplyTo, &msg.ReferencesJSON, &msg.IdempotencyKey, &msg.Attempts)
+		&msg.BodyHTML, &msg.BodyText, &msg.AttachmentsJSON, &msg.MessageID, &msg.InReplyTo, &msg.ReferencesJSON, &msg.IdempotencyKey, &msg.Attempts)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}
