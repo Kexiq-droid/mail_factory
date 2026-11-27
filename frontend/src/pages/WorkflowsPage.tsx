@@ -35,7 +35,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { del, get, post, put } from '@/lib/api'
-import type { Template, Workflow, WorkflowEdge, WorkflowNode } from '@/lib/types'
+import type { AIPrompt, Template, Workflow, WorkflowEdge, WorkflowNode } from '@/lib/types'
 import { cn } from '@/lib/cn'
 import { formatDateTime } from '@/lib/format'
 import { useApp } from '@/app/AppProvider'
@@ -43,6 +43,7 @@ import {
   Badge,
   Button,
   Card,
+  Checkbox,
   EmptyState,
   Field,
   Input,
@@ -119,6 +120,7 @@ export function WorkflowsPage() {
 
   const list = useQuery({ queryKey: ['workflows'], queryFn: () => get<Workflow[]>('/api/workflows') })
   const templates = useQuery({ queryKey: ['templates'], queryFn: () => get<Template[]>('/api/templates') })
+  const prompts = useQuery({ queryKey: ['ai-prompts'], queryFn: () => get<AIPrompt[]>('/api/ai/prompts') })
   const detail = useQuery({
     queryKey: ['workflow', selectedID],
     queryFn: () => get<Workflow>(`/api/workflows/${selectedID}`),
@@ -342,7 +344,25 @@ export function WorkflowsPage() {
                                 <Input type="number" min={1} max={99} value={Number(selectedConfig?.ab_split ?? 50)} onChange={(event) => patchSelected({ configJson: JSON.stringify({ ...selectedConfig, ab_split: Math.max(1, Math.min(99, Number(event.target.value))) }) })} />
                               </Field>
                             ) : null}
+                            <label className="flex cursor-pointer items-center gap-2 rounded-md border border-line px-2.5 py-2 text-[10px] text-muted">
+                              <Checkbox
+                                checked={Boolean(selectedConfig?.use_ai_draft)}
+                                onCheckedChange={(checked) => patchSelected({ configJson: JSON.stringify({ ...selectedConfig, use_ai_draft: Boolean(checked) }) })}
+                              />
+                              Использовать согласованный ИИ-черновик вместо шаблона
+                            </label>
                           </div>
+                        ) : null}
+                        {selectedNode.data.nodeType === 'ai_generate' ? (
+                          <Field label="Промпт" hint="Генерация выполняется при запуске кампании и требует согласования">
+                            <NativeSelect
+                              value={String(selectedConfig?.prompt_id ?? 0)}
+                              onChange={(event) => patchSelected({ configJson: JSON.stringify({ ...selectedConfig, prompt_id: Number(event.target.value) }) })}
+                            >
+                              <option value="0">Не выбран</option>
+                              {prompts.data?.map((prompt) => <option key={prompt.id} value={prompt.id}>{prompt.name}</option>)}
+                            </NativeSelect>
+                          </Field>
                         ) : null}
                         {selectedNode.data.nodeType === 'wait' ? (
                           <Field label="Дней ожидания">

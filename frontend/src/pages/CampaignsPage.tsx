@@ -13,12 +13,13 @@ import {
   Play,
   Plus,
   Send,
+  Sparkles,
   Users,
   XCircle,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { del, get, post, qs } from '@/lib/api'
-import type { Campaign, CampaignDetail, Contact, EmailAccount, Options, Page, Template, Workflow, WorkflowEdge, WorkflowNode } from '@/lib/types'
+import type { AIDraft, Campaign, CampaignDetail, Contact, EmailAccount, Options, Page, Template, Workflow, WorkflowEdge, WorkflowNode } from '@/lib/types'
 import { cn } from '@/lib/cn'
 import { formatDateTime, num, relativeTime } from '@/lib/format'
 import { useApp } from '@/app/AppProvider'
@@ -542,6 +543,22 @@ function CampaignDetailDialog({ campaignID, onClose }: { campaignID: number | nu
     },
     onError: (error) => toast.error(error instanceof Error ? error.message : 'Действие не выполнено'),
   })
+  const aiDrafts = useQuery({
+    queryKey: ['campaign-ai-drafts', campaignID],
+    queryFn: () => get<AIDraft[]>(`/api/campaigns/${campaignID}/ai-drafts`),
+    enabled: Boolean(campaignID),
+    refetchInterval: 10_000,
+  })
+  const draftAction = useMutation({
+    mutationFn: ({ id, action: draftActionName }: { id: number; action: 'approve' | 'reject' }) =>
+      post(`/api/campaigns/${campaignID}/ai-drafts/${id}/${draftActionName}`),
+    onSuccess: (_, vars) => {
+      toast.success(vars.action === 'approve' ? 'Черновик согласован' : 'Черновик отклонён')
+      void queryClient.invalidateQueries({ queryKey: ['campaign-ai-drafts', campaignID] })
+      void queryClient.invalidateQueries({ queryKey: ['campaign', campaignID] })
+    },
+    onError: (error) => toast.error(error instanceof Error ? error.message : 'Не удалось обработать черновик'),
+  })
   const detail = query.data?.campaign
   return (
     <Dialog open={Boolean(campaignID)} onOpenChange={(value) => !value && onClose()}>
@@ -593,6 +610,34 @@ function CampaignDetailDialog({ campaignID, onClose }: { campaignID: number | nu
                   {detail.accounts.length === 0 ? <span className="text-[10.5px] text-faint">Нет аккаунтов</span> : null}
                 </div>
               </div>
+              {aiDrafts.data?.length ? (
+                <div className="mt-5">
+                  <div className="mb-2 flex items-center justify-between">
+                    <div className="flex items-center gap-1.5 text-[12px] font-semibold"><Sparkles className="h-3.5 w-3.5 text-info" /> ИИ-черновики</div>
+                    <Badge variant="outline">{aiDrafts.data.length}</Badge>
+                  </div>
+                  <div className="space-y-2">
+                    {aiDrafts.data.map((draft) => (
+                      <div key={draft.id} className="rounded-md border border-line bg-elevated/30 p-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="truncate text-[11.5px] font-semibold">{draft.subject || 'Без темы'}</div>
+                            <div className="mt-0.5 text-[9px] text-faint">контакт #{draft.contact_id} · {draft.provider || 'AI'} {draft.model}</div>
+                          </div>
+                          <Badge variant={draft.status === 'approved' ? 'success' : draft.status === 'rejected' ? 'danger' : draft.status === 'used' ? 'info' : 'warning'}>{draft.status}</Badge>
+                        </div>
+                        <p className="mt-1.5 max-h-[64px] overflow-hidden whitespace-pre-wrap text-[10px] leading-relaxed text-muted">{draft.body_text}</p>
+                        {draft.status === 'draft' || draft.status === 'rejected' ? (
+                          <div className="mt-2 flex gap-1.5">
+                            <Button size="sm" variant="primary" loading={draftAction.isPending} onClick={() => draftAction.mutate({ id: draft.id, action: 'approve' })}>Согласовать</Button>
+                            {draft.status === 'draft' ? <Button size="sm" variant="ghost" onClick={() => draftAction.mutate({ id: draft.id, action: 'reject' })}>Отклонить</Button> : null}
+                          </div>
+                        ) : null}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
               <div className="mt-5">
                 <div className="mb-2 flex items-center justify-between">
                   <div className="text-[12px] font-semibold">Контакты</div>

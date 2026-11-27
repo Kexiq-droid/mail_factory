@@ -542,6 +542,22 @@ export interface AIPrompt {
   updated_at: string
 }
 
+export interface AIDraft {
+  id: ID
+  campaign_id: ID
+  contact_id: ID
+  node_key: string
+  subject: string
+  body_text: string
+  body_html: string
+  status: 'draft' | 'approved' | 'rejected' | 'used'
+  provider: string
+  model: string
+  generation_id: ID
+  created_at: string
+  updated_at: string
+}
+
 export interface KnowledgeItem {
   id: ID
   title: string
