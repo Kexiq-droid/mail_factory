@@ -116,6 +116,7 @@ Phase 8 (release preparation) is complete for a Windows local RC. Foundation, CR
 | IMAP TLS integration | pass (TLS connect, LOGIN, SELECT, LIST, UID SEARCH + BODY[] fetch) |
 | Demo seeding | pass: three contacts/one company/one template/one campaign; second seed is idempotent |
 | Restore attachments | pass: old files replaced, recovery copy isolated |
+| DPAPI recovery | pass: unreadable key preserved, new key generated |
 | Template attachments | pass: upload/list/delete, blocked executable, version snapshot, fake-sender MIME delivery |
 | A/B split | pass: deterministic distribution test (1000 contacts, 50/50 within bounds) |
 | AI draft flow | pass: generation → manual approval → queued send → used |
@@ -133,8 +134,8 @@ Phase 8 (release preparation) is complete for a Windows local RC. Foundation, CR
 Final Windows artifacts at verification time:
 
 ```
-portable zip : b17bb3b6679313134556c1bf59f3c7246047c12da180f47518dd8934327767be
-MailPilot.exe: 3ea7266857e48688da089b828582c0692456aa2e3d5a3b73580694fcc6045ef4
+portable zip : 8d48b550cd101744047f6f7b692554f1b587b87f593057080636ea28f0e4a40f
+MailPilot.exe: 417da2858ded95a462e6182a7edd2e2a8c5b15f5fb644075c059aae72881dc57
 ```
 
 Hashes change whenever the frontend bundle or Go code changes; always use the current `dist/*.sha256` file, not this snapshot, for distribution.

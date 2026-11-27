@@ -5,7 +5,9 @@ package security
 import (
 	"encoding/base64"
 	"fmt"
+	"log/slog"
 	"os"
+	"time"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -16,11 +18,20 @@ import (
 func loadPlatformKey(path string) ([]byte, error) {
 	blobPath := path + ".dpapi"
 	if raw, err := os.ReadFile(blobPath); err == nil {
-		enc, err := base64.StdEncoding.DecodeString(string(raw))
-		if err != nil {
-			return nil, fmt.Errorf("decode DPAPI key: %w", err)
+		enc, decodeErr := base64.StdEncoding.DecodeString(string(raw))
+		if decodeErr == nil {
+			if key, unprotectErr := dpapiUnprotect(enc); unprotectErr == nil {
+				return key, nil
+			}
 		}
-		return dpapiUnprotect(enc)
+		// A key created under a different Windows user/profile or by an older
+		// buggy build cannot decrypt secrets. Preserve it instead of crashing,
+		// then generate a new key; existing account/API secrets must be re-entered.
+		backup := fmt.Sprintf("%s.corrupt-%s", blobPath, time.Now().Format("20060102-150405.000"))
+		if err := os.Rename(blobPath, backup); err != nil {
+			return nil, fmt.Errorf("preserve unreadable DPAPI key: %w", err)
+		}
+		slog.Warn("stored DPAPI key is unreadable; a new key was generated", "backup", backup)
 	}
 	key, err := randomBytes(32)
 	if err != nil {

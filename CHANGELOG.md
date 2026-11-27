@@ -19,6 +19,7 @@ Local RC milestone.
 ### Changed
 
 - Staged restore now replaces the attachment tree with a recovery copy.
+- Unreadable DPAPI key is preserved and replaced instead of silently aborting startup.
 - 10k import/list and 100k analytics measurements recorded; analytics query ~425ms, heap ~1.6MB.
 - Session cookie uses SameSite=Lax for OAuth callback; CSRF remains required for mutations.
 
