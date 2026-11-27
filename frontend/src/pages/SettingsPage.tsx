@@ -208,6 +208,9 @@ export function SettingsPage() {
                     <span className="text-[11px] text-muted">{values['sending.enabled'] !== 'false' ? 'да' : 'нет'}</span>
                   </div>
                 </Field>
+                <Field label="Публичный URL отписки" className="col-span-2" hint="HTTPS reverse proxy/tunnel к этому приложению, например https://mail.company.ru. Без него List-Unsubscribe не добавляется.">
+                  <Input value={values['unsubscribe.public_base_url'] ?? ''} onChange={(event) => set('unsubscribe.public_base_url', event.target.value)} placeholder="https://mail.company.ru" />
+                </Field>
               </div>
               <div className="mt-4 rounded-md border border-warning/25 bg-warning/[0.06] px-3 py-2 text-[10.5px] leading-relaxed text-warning">
                 При закрытии всех вкладок приложение приостанавливает отправку. Возобновление выполняется явно из верхней панели.

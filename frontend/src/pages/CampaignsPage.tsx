@@ -54,7 +54,7 @@ const statusLabels: Record<string, string> = {
 }
 
 export function CampaignsPage() {
-  const { timezone } = useApp()
+  const { timezone, bootstrap } = useApp()
   const queryClient = useQueryClient()
   const [status, setStatus] = React.useState('all')
   const [searchParams, setSearchParams] = useSearchParams()
@@ -114,6 +114,12 @@ export function CampaignsPage() {
           </Button>
         }
       />
+
+      {!bootstrap.settings['unsubscribe.public_base_url'] ? (
+        <div className="mb-3 rounded-md border border-warning/25 bg-warning/[0.06] px-3 py-2 text-[10.5px] leading-relaxed text-warning">
+          Публичная ссылка отписки не настроена. В письма не будет добавлен List-Unsubscribe. Укажите HTTPS reverse proxy/tunnel в Настройках → Отправка.
+        </div>
+      ) : null}
 
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <div className="flex flex-wrap items-center gap-0.5 rounded-md border border-line bg-surface p-0.5">
