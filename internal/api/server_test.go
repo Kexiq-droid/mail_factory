@@ -9,11 +9,13 @@ import (
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
+	"net/url"
 	"testing"
 	"time"
 
 	"github.com/mailpilot-app/mailpilot/internal/config"
 	"github.com/mailpilot-app/mailpilot/internal/database"
+	"github.com/mailpilot-app/mailpilot/internal/oauth"
 	"github.com/mailpilot-app/mailpilot/internal/security"
 	"github.com/mailpilot-app/mailpilot/internal/store"
 )
@@ -137,6 +139,88 @@ func TestLaunchAuthCSRFAndHostProtection(t *testing.T) {
 		t.Fatalf("evil host status = %d", resp3.StatusCode)
 	}
 	resp3.Body.Close()
+
+	// Google OAuth: configure a client, start a flow and complete it against a
+	// local fake token/userinfo endpoint.
+	fakeGoogle := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/token":
+			_ = r.ParseForm()
+			if r.Form.Get("code") != "oauth-code" || r.Form.Get("code_verifier") == "" {
+				http.Error(w, "bad code", http.StatusBadRequest)
+				return
+			}
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"access_token": "google-access", "refresh_token": "google-refresh",
+				"token_type": "Bearer", "expires_in": 3600, "scope": oauth.GoogleMailScope,
+			})
+		case "/userinfo":
+			if r.Header.Get("Authorization") != "Bearer google-access" {
+				http.Error(w, "unauthorized", http.StatusUnauthorized)
+				return
+			}
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"email": "google-user@example.ru", "email_verified": true, "name": "Google User",
+			})
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer fakeGoogle.Close()
+	st.OAuthEndpoints = oauth.Endpoints{
+		AuthURL: fakeGoogle.URL + "/auth", TokenURL: fakeGoogle.URL + "/token", UserInfoURL: fakeGoogle.URL + "/userinfo",
+	}
+	resp = doJSON(t, client, base+"/api/oauth/google/config", http.MethodPut, []byte(`{"client_id":"client-id","client_secret":"client-secret"}`), boot.CSRF)
+	if resp.StatusCode != http.StatusOK {
+		data, _ := io.ReadAll(resp.Body)
+		t.Fatalf("save OAuth config status = %d body=%s", resp.StatusCode, data)
+	}
+	resp.Body.Close()
+	resp = doJSON(t, client, base+"/api/oauth/google/start", http.MethodPost, []byte(`{"email":"google-user@example.ru","display_name":"Google User","timezone":"Europe/Moscow"}`), boot.CSRF)
+	if resp.StatusCode != http.StatusOK {
+		data, _ := io.ReadAll(resp.Body)
+		t.Fatalf("start OAuth status = %d body=%s", resp.StatusCode, data)
+	}
+	var start struct {
+		AuthURL string `json:"auth_url"`
+	}
+	decodeResponse(t, resp, &start)
+	parsed, err := url.Parse(start.AuthURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state := parsed.Query().Get("state")
+	if state == "" || parsed.Query().Get("code_challenge") == "" {
+		t.Fatalf("OAuth start URL missing PKCE/state: %s", start.AuthURL)
+	}
+	callback := base + "/oauth/google/callback?code=oauth-code&state=" + url.QueryEscape(state)
+	resp, err = client.Get(callback)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resp.StatusCode != http.StatusSeeOther {
+		data, _ := io.ReadAll(resp.Body)
+		t.Fatalf("OAuth callback status = %d body=%s", resp.StatusCode, data)
+	}
+	if location := resp.Header.Get("Location"); location != "/accounts?oauth=success" {
+		t.Fatalf("OAuth callback location = %q", location)
+	}
+	resp.Body.Close()
+	accountsResp := doJSON(t, client, base+"/api/accounts", http.MethodGet, nil, "")
+	if accountsResp.StatusCode != http.StatusOK {
+		t.Fatalf("accounts status = %d", accountsResp.StatusCode)
+	}
+	var accounts []store.EmailAccount
+	decodeResponse(t, accountsResp, &accounts)
+	found := false
+	for _, account := range accounts {
+		if account.Email == "google-user@example.ru" && account.AuthType == "oauth_google" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("OAuth account was not created: %+v", accounts)
+	}
 }
 
 func doJSON(t *testing.T, client *http.Client, url, method string, body []byte, csrf string) *http.Response {

@@ -139,6 +139,11 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/mail/reply", s.authed(s.handleMailReply))
 	mux.HandleFunc("POST /api/mail/compose", s.authed(s.handleMailCompose))
 
+	mux.HandleFunc("GET /api/oauth/google/config", s.authed(s.handleGoogleOAuthConfig))
+	mux.HandleFunc("PUT /api/oauth/google/config", s.authed(s.handleSaveGoogleOAuthConfig))
+	mux.HandleFunc("POST /api/oauth/google/start", s.authed(s.handleGoogleOAuthStart))
+	mux.HandleFunc("GET /oauth/google/callback", s.handleGoogleOAuthCallback)
+
 	mux.HandleFunc("GET /api/deliverability", s.authed(s.handleDeliverability))
 	mux.HandleFunc("POST /api/accounts/{id}/health", s.authed(s.handleAccountHealth))
 	mux.HandleFunc("GET /api/deliverability/domain", s.authed(s.handleDomainCheck))
@@ -237,7 +242,7 @@ func (s *Server) middleware(next http.Handler) http.Handler {
 		}
 		// ValidateHost is also used to reject DNS-rebinding names. The exact
 		// expected host is checked below through the configured listener.
-		if !strings.HasPrefix(r.URL.Path, "/api/") && !security.ValidateOrigin(r) {
+		if r.URL.Path != "/oauth/google/callback" && !strings.HasPrefix(r.URL.Path, "/api/") && !security.ValidateOrigin(r) {
 			http.Error(w, "invalid origin", http.StatusForbidden)
 			return
 		}
@@ -298,7 +303,7 @@ func (s *Server) handleLaunch(w http.ResponseWriter, r *http.Request) {
 		Value:    session.ID,
 		Path:     "/",
 		HttpOnly: true,
-		SameSite: http.SameSiteStrictMode,
+		SameSite: http.SameSiteLaxMode,
 		MaxAge:   int(security.SessionTTL.Seconds()),
 	})
 	http.Redirect(w, r, "/", http.StatusSeeOther)
@@ -327,7 +332,7 @@ func (s *Server) handleBootstrap(w http.ResponseWriter, r *http.Request) {
 	}
 	http.SetCookie(w, &http.Cookie{
 		Name: security.SessionCookieName, Value: session.ID, Path: "/", HttpOnly: true,
-		SameSite: http.SameSiteStrictMode, MaxAge: int(security.SessionTTL.Seconds()),
+		SameSite: http.SameSiteLaxMode, MaxAge: int(security.SessionTTL.Seconds()),
 	})
 	writeJSON(w, http.StatusOK, map[string]any{
 		"csrf_token": session.CSRF,

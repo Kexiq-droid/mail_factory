@@ -418,8 +418,10 @@ func (s *Store) UpdateEmailAccount(ctx context.Context, id int64, in EmailAccoun
 }
 
 func (s *Store) AccountSecret(ctx context.Context, id int64) (string, error) {
+	var authType string
 	var enc string
-	if err := s.DB.QueryRowContext(ctx, `SELECT COALESCE(secret_ref,'') FROM email_accounts WHERE id=?`, id).Scan(&enc); err != nil {
+	if err := s.DB.QueryRowContext(ctx, `SELECT auth_type,COALESCE(secret_ref,'') FROM email_accounts WHERE id=?`, id).
+		Scan(&authType, &enc); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return "", ErrNotFound
 		}
@@ -427,6 +429,9 @@ func (s *Store) AccountSecret(ctx context.Context, id int64) (string, error) {
 	}
 	if enc == "" {
 		return "", fmt.Errorf("%w: у аккаунта нет сохранённого секрета", ErrInvalid)
+	}
+	if authType == "oauth_google" {
+		return s.oauthAccessToken(ctx, id)
 	}
 	return s.Vault.Decrypt(enc)
 }

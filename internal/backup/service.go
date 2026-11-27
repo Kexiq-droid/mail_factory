@@ -138,6 +138,7 @@ func sanitizeSnapshot(path string) error {
 		`UPDATE email_accounts SET secret_ref=NULL`,
 		`UPDATE ai_providers SET api_key_ref=NULL`,
 		`UPDATE notification_channels SET secret_ref=NULL`,
+		`UPDATE oauth_clients SET client_secret_ref=NULL`,
 		`UPDATE oauth_states SET code_verifier=''`,
 	} {
 		if _, err := db.Exec(statement); err != nil {

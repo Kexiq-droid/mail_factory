@@ -347,10 +347,6 @@ func (s *Server) handleMailReply(w http.ResponseWriter, r *http.Request) {
 		writeStoreError(w, err)
 		return
 	}
-	if account.AuthType == "oauth_google" {
-		writeError(w, http.StatusNotImplemented, "oauth_pending", "OAuth-отправка требует настроенного OAuth-клиента.")
-		return
-	}
 	messageID := fmt.Sprintf("<%d-%d@mailpilot.local>", in.MessageID, time.Now().UnixNano())
 	subject = "Re: " + strings.TrimSpace(strings.TrimPrefix(strings.TrimPrefix(subject, "Re:"), "re:"))
 	text := in.BodyText
@@ -367,11 +363,17 @@ func (s *Server) handleMailReply(w http.ResponseWriter, r *http.Request) {
 	if inboundMessageID != "" {
 		refs = append(refs, inboundMessageID)
 	}
-	result := mailer.Account{
-		Email: account.Email, DisplayName: account.DisplayName, Username: account.Username, Password: secret,
+	sender := mailer.Account{
+		Email: account.Email, DisplayName: account.DisplayName, Username: account.Username,
 		AuthType: account.AuthType, SMTPHost: account.SMTPHost, SMTPPort: account.SMTPPort,
 		Security: account.SMTPSecurity, Timeout: 30 * time.Second,
-	}.Send(r.Context(), mailer.Message{
+	}
+	if account.AuthType == "oauth_google" {
+		sender.OAuthToken = secret
+	} else {
+		sender.Password = secret
+	}
+	result := sender.Send(r.Context(), mailer.Message{
 		From: account.Email, FromName: account.DisplayName, To: fromEmail, Subject: subject,
 		HTML: htmlBody, Text: text, MessageID: messageID, InReplyTo: inboundMessageID, References: refs,
 	})
@@ -424,10 +426,6 @@ func (s *Server) handleMailCompose(w http.ResponseWriter, r *http.Request) {
 		writeStoreError(w, err)
 		return
 	}
-	if account.AuthType == "oauth_google" {
-		writeError(w, http.StatusNotImplemented, "oauth_pending", "OAuth-отправка требует настроенного OAuth-клиента.")
-		return
-	}
 	messageID := fmt.Sprintf("<compose-%d@mailpilot.local>", time.Now().UnixNano())
 	text := in.BodyText
 	htmlBody := store.SanitizeEmailHTML(in.BodyHTML)
@@ -438,11 +436,17 @@ func (s *Server) handleMailCompose(w http.ResponseWriter, r *http.Request) {
 		text += "\n\n--\n" + account.Signature
 		htmlBody += "<p>--<br>" + strings.ReplaceAll(html.EscapeString(account.Signature), "\n", "<br>") + "</p>"
 	}
-	result := mailer.Account{
-		Email: account.Email, DisplayName: account.DisplayName, Username: account.Username, Password: secret,
+	sender := mailer.Account{
+		Email: account.Email, DisplayName: account.DisplayName, Username: account.Username,
 		AuthType: account.AuthType, SMTPHost: account.SMTPHost, SMTPPort: account.SMTPPort,
 		Security: account.SMTPSecurity, Timeout: 30 * time.Second,
-	}.Send(r.Context(), mailer.Message{
+	}
+	if account.AuthType == "oauth_google" {
+		sender.OAuthToken = secret
+	} else {
+		sender.Password = secret
+	}
+	result := sender.Send(r.Context(), mailer.Message{
 		From: account.Email, FromName: account.DisplayName, To: to, Subject: in.Subject,
 		HTML: htmlBody, Text: text, MessageID: messageID,
 	})

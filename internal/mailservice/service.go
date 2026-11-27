@@ -114,7 +114,7 @@ func (s *Service) SyncAll(ctx context.Context) ([]SyncReport, error) {
 	}
 	reports := []SyncReport{}
 	for _, account := range accounts {
-		if !account.Enabled || account.Status == "paused" || account.AuthType == "oauth_google" {
+		if !account.Enabled || account.Status == "paused" {
 			continue
 		}
 		report, err := s.SyncAccount(ctx, account.ID)
@@ -146,9 +146,6 @@ func (s *Service) SyncAccount(ctx context.Context, accountID int64) (SyncReport,
 		return report, err
 	}
 	report.Account = account.Email
-	if account.AuthType == "oauth_google" {
-		return report, errors.New("OAuth IMAP sync is not configured")
-	}
 	var uidValidity uint32
 	var lastUID uint32
 	err = s.store.QueryRow(ctx, `SELECT COALESCE(uid_validity,0),last_uid FROM imap_sync_state WHERE account_id=? AND folder='INBOX'`, accountID).Scan(&uidValidity, &lastUID)
@@ -160,7 +157,12 @@ func (s *Service) SyncAccount(ctx context.Context, accountID int64) (SyncReport,
 	}
 	cfg := imapsync.Config{
 		Host: account.IMAPHost, Port: account.IMAPPort, Security: account.IMAPSecurity,
-		Username: account.Username, Password: secret, AuthType: account.AuthType, Timeout: 25 * time.Second,
+		Username: account.Username, AuthType: account.AuthType, Timeout: 25 * time.Second,
+	}
+	if account.AuthType == "oauth_google" {
+		cfg.OAuthToken = secret
+	} else {
+		cfg.Password = secret
 	}
 	client, err := cfg.Open(ctx)
 	if err != nil {

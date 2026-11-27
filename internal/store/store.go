@@ -6,9 +6,11 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/mailpilot-app/mailpilot/internal/database"
+	"github.com/mailpilot-app/mailpilot/internal/oauth"
 	"github.com/mailpilot-app/mailpilot/internal/security"
 )
 
@@ -19,13 +21,15 @@ var (
 )
 
 type Store struct {
-	DB      *database.DB
-	Vault   *security.Vault
-	DataDir string
+	DB             *database.DB
+	Vault          *security.Vault
+	DataDir        string
+	OAuthEndpoints oauth.Endpoints
+	oauthMu        sync.Mutex
 }
 
 func New(db *database.DB, vault *security.Vault, dataDir string) *Store {
-	return &Store{DB: db, Vault: vault, DataDir: dataDir}
+	return &Store{DB: db, Vault: vault, DataDir: dataDir, OAuthEndpoints: oauth.GoogleEndpoints}
 }
 
 func (s *Store) Audit(ctx context.Context, action, entityType string, entityID int64, details string) {

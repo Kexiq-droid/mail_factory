@@ -638,9 +638,14 @@ func (e *Engine) sendOne(ctx context.Context, msg *store.ClaimedMessage) error {
 	_ = json.Unmarshal([]byte(msg.ReferencesJSON), &refs)
 	mailMsg.References = refs
 	sender := mailer.Account{
-		Email: account.Email, DisplayName: account.DisplayName, Username: account.Username, Password: secret,
+		Email: account.Email, DisplayName: account.DisplayName, Username: account.Username,
 		AuthType: account.AuthType, SMTPHost: account.SMTPHost, SMTPPort: account.SMTPPort,
 		Security: account.SMTPSecurity, Timeout: 30 * time.Second,
+	}
+	if account.AuthType == "oauth_google" {
+		sender.OAuthToken = secret
+	} else {
+		sender.Password = secret
 	}
 	send := func(_ context.Context, a mailer.Account, msg mailer.Message) mailer.Result {
 		return a.Send(ctx, msg)

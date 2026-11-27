@@ -117,23 +117,26 @@ func (s *Server) handleTestAccount(w http.ResponseWriter, r *http.Request) {
 		writeStoreError(w, err)
 		return
 	}
-	if account.AuthType == "oauth_google" {
-		writeError(w, http.StatusNotImplemented, "oauth_pending",
-			"OAuth-токены Google требуют подключения OAuth-клиента. Используйте пароль приложения или завершите настройку OAuth.")
-		return
-	}
 	ctx, cancel := context.WithTimeout(r.Context(), 35*time.Second)
 	defer cancel()
 	smtpAccount := mailer.Account{
 		Email: account.Email, DisplayName: account.DisplayName, Username: account.Username,
-		Password: secret, AuthType: account.AuthType, SMTPHost: account.SMTPHost, SMTPPort: account.SMTPPort,
+		AuthType: account.AuthType, SMTPHost: account.SMTPHost, SMTPPort: account.SMTPPort,
 		Security: account.SMTPSecurity, Timeout: 20 * time.Second,
 	}
-	smtpCheck := smtpAccount.Check(ctx)
-	imapCheck := imapsync.Config{
+	imapConfig := imapsync.Config{
 		Host: account.IMAPHost, Port: account.IMAPPort, Security: account.IMAPSecurity,
-		Username: account.Username, Password: secret, AuthType: account.AuthType, Timeout: 20 * time.Second,
-	}.Check(ctx)
+		Username: account.Username, AuthType: account.AuthType, Timeout: 20 * time.Second,
+	}
+	if account.AuthType == "oauth_google" {
+		smtpAccount.OAuthToken = secret
+		imapConfig.OAuthToken = secret
+	} else {
+		smtpAccount.Password = secret
+		imapConfig.Password = secret
+	}
+	smtpCheck := smtpAccount.Check(ctx)
+	imapCheck := imapConfig.Check(ctx)
 	ok := smtpCheck.OK && imapCheck.OK
 	message := "SMTP и IMAP работают"
 	if !ok {
@@ -194,11 +197,17 @@ func (s *Server) handleTestMessage(w http.ResponseWriter, r *http.Request) {
 		Text: in.Text, HTML: "<p>" + htmlEscape(in.Text) + "</p>",
 		MessageID: fmt.Sprintf("<test-%d-%d@mailpilot.local>", id, time.Now().UnixNano()),
 	}
-	result := mailer.Account{
-		Email: account.Email, DisplayName: account.DisplayName, Username: account.Username, Password: secret,
+	sender := mailer.Account{
+		Email: account.Email, DisplayName: account.DisplayName, Username: account.Username,
 		AuthType: account.AuthType, SMTPHost: account.SMTPHost, SMTPPort: account.SMTPPort,
 		Security: account.SMTPSecurity, Timeout: 25 * time.Second,
-	}.Send(r.Context(), msg)
+	}
+	if account.AuthType == "oauth_google" {
+		sender.OAuthToken = secret
+	} else {
+		sender.Password = secret
+	}
+	result := sender.Send(r.Context(), msg)
 	if result.Err != nil {
 		writeError(w, http.StatusBadGateway, "smtp_error", result.Err.Error())
 		return
