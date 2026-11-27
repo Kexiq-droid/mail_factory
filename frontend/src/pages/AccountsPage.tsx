@@ -1,10 +1,12 @@
 import * as React from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   AtSign,
   CheckCircle2,
   CircleAlert,
   CirclePause,
+  KeyRound,
   MoreHorizontal,
   Plus,
   RefreshCw,
@@ -14,10 +16,11 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { del, get, post, put } from '@/lib/api'
-import type { EmailAccount } from '@/lib/types'
+import type { EmailAccount, OAuthGoogleConfig } from '@/lib/types'
 import { cn } from '@/lib/cn'
 import { formatDateTime, num, relativeTime } from '@/lib/format'
 import { useApp } from '@/app/AppProvider'
+import { GoogleOAuthDialog } from '@/components/GoogleOAuthDialog'
 import {
   Badge,
   Button,
@@ -63,12 +66,27 @@ const providerDefaults: Record<string, { smtpHost: string; smtpPort: number; smt
 export function AccountsPage() {
   const { timezone } = useApp()
   const queryClient = useQueryClient()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [formOpen, setFormOpen] = React.useState(false)
+  const [oauthOpen, setOAuthOpen] = React.useState(false)
   const [editing, setEditing] = React.useState<EmailAccount | null>(null)
   const [checkResult, setCheckResult] = React.useState<CheckResult | null>(null)
   const [testTarget, setTestTarget] = React.useState<EmailAccount | null>(null)
 
   const query = useQuery({ queryKey: ['accounts'], queryFn: () => get<EmailAccount[]>('/api/accounts'), refetchInterval: 30_000 })
+  const oauthConfig = useQuery({ queryKey: ['oauth-google-config'], queryFn: () => get<OAuthGoogleConfig>('/api/oauth/google/config') })
+
+  React.useEffect(() => {
+    const result = searchParams.get('oauth')
+    if (!result) return
+    if (result === 'success') toast.success('Google-аккаунт подключён. Выполните проверку SMTP/IMAP.')
+    else toast.error(searchParams.get('message') || 'Не удалось подключить Google-аккаунт')
+    const next = new URLSearchParams(searchParams)
+    next.delete('oauth')
+    next.delete('message')
+    setSearchParams(next, { replace: true })
+    void queryClient.invalidateQueries({ queryKey: ['accounts'] })
+  }, [searchParams, setSearchParams, queryClient])
 
   const save = useMutation({
     mutationFn: (payload: Record<string, unknown>) =>
@@ -118,9 +136,14 @@ export function AccountsPage() {
         title="Почтовые аккаунты"
         description="До 20 ящиков. Пароли и токены хранятся только в защищённом хранилище ОС."
         actions={
-          <Button size="sm" variant="primary" onClick={() => { setEditing(null); setFormOpen(true) }}>
-            <Plus className="h-3.5 w-3.5" /> Подключить аккаунт
-          </Button>
+          <>
+            <Button size="sm" variant="secondary" onClick={() => setOAuthOpen(true)}>
+              <KeyRound className="h-3.5 w-3.5" /> Google OAuth
+            </Button>
+            <Button size="sm" variant="primary" onClick={() => { setEditing(null); setFormOpen(true) }}>
+              <Plus className="h-3.5 w-3.5" /> Подключить аккаунт
+            </Button>
+          </>
         }
       />
 
@@ -257,6 +280,12 @@ export function AccountsPage() {
         account={editing}
         saving={save.isPending}
         onSubmit={(payload) => save.mutate(payload)}
+      />
+      <GoogleOAuthDialog
+        open={oauthOpen}
+        onClose={() => setOAuthOpen(false)}
+        config={oauthConfig.data}
+        onConfigured={() => { void oauthConfig.refetch() }}
       />
       <TestMessageDialog
         account={testTarget}
@@ -436,17 +465,17 @@ function AccountFormDialog({
                 </NativeSelect>
               </Field>
               <Field label="Способ авторизации">
-                <NativeSelect value={String(form.auth_type)} onChange={(event) => set('auth_type', event.target.value)} disabled={account?.has_secret}>
+                <NativeSelect value={String(form.auth_type)} onChange={(event) => set('auth_type', event.target.value)} disabled={Boolean(account)}>
                   <option value="password">Пароль приложения</option>
-                  <option value="oauth_google">Google OAuth</option>
+                  {account?.auth_type === 'oauth_google' ? <option value="oauth_google">Google OAuth (отдельный мастер)</option> : null}
                 </NativeSelect>
               </Field>
             </div>
 
             {String(form.auth_type) === 'oauth_google' ? (
-              <div className="rounded-md border border-warning/25 bg-warning/[0.06] px-3 py-2 text-[11px] leading-relaxed text-warning">
-                OAuth Google требует настроенного OAuth-клиента. В текущей сборке используйте пароль приложения либо
-                завершите настройку OAuth в разделе «Настройки → Диагностика». Без токена проверка недоступна.
+              <div className="rounded-md border border-line bg-elevated/50 px-3 py-2 text-[11px] leading-relaxed text-muted">
+                Этот аккаунт подключён через Google OAuth. Для повторной авторизации используйте отдельный мастер
+                «Google OAuth» в верхней панели. Пароль приложения здесь не требуется.
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-3">

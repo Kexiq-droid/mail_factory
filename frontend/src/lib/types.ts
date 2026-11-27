@@ -221,6 +221,14 @@ export interface EmailAccount {
   inbound_today: number
 }
 
+export interface OAuthGoogleConfig {
+  configured: boolean
+  client_id?: string
+  has_secret?: boolean
+  redirect_uri: string
+  updated_at?: string
+}
+
 export interface Template {
   id: ID
   name: string

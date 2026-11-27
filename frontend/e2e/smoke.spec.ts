@@ -43,6 +43,12 @@ test.describe('MailPilot local shell', () => {
     await page.getByRole('button', { name: 'Тема оформления' }).click()
     await page.getByText('Системная', { exact: true }).click()
 
+    await page.getByRole('link', { name: 'Аккаунты', exact: true }).click()
+    await page.getByRole('button', { name: 'Google OAuth' }).click()
+    await expect(page.getByRole('heading', { name: 'Google OAuth' })).toBeVisible()
+    await expect(page.getByText(/oauth\/google\/callback/)).toBeVisible()
+    await page.keyboard.press('Escape')
+
     for (const path of ['/companies', '/campaigns', '/workflows', '/mail', '/templates', '/accounts', '/deliverability', '/scheduler', '/analytics', '/ai', '/notifications', '/audit', '/settings']) {
       await page.goto(new URL(path, page.url()).toString(), { waitUntil: 'networkidle' })
       await page.waitForTimeout(250)
