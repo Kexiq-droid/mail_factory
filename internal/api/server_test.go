@@ -12,6 +12,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -280,6 +281,37 @@ func TestLaunchAuthCSRFAndHostProtection(t *testing.T) {
 	decodeResponse(t, resp, &library)
 	if len(library) != 1 || library[0].TemplateName != "Attachment test" {
 		t.Fatalf("unexpected attachment library %+v", library)
+	}
+	token, err := st.CreateUnsubscribeToken(context.Background(), "client@example.ru", nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp, err = client.Get(base + "/u/" + token)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("unsubscribe page status = %d", resp.StatusCode)
+	}
+	pageBody, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if !strings.Contains(string(pageBody), "Отписаться") {
+		t.Fatalf("unsubscribe page did not contain form: %s", pageBody)
+	}
+	resp, err = client.PostForm(base+"/u/"+token, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("unsubscribe POST status = %d", resp.StatusCode)
+	}
+	resp.Body.Close()
+	var suppressed int
+	if err := st.QueryRow(context.Background(), `SELECT COUNT(*) FROM suppression_list WHERE kind='email' AND value=?`, "client@example.ru").Scan(&suppressed); err != nil {
+		t.Fatal(err)
+	}
+	if suppressed != 1 {
+		t.Fatalf("unsubscribe did not add suppression (%d)", suppressed)
 	}
 	resp = upload("payload.exe")
 	if resp.StatusCode != http.StatusUnprocessableEntity {

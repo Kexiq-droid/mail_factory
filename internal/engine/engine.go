@@ -493,11 +493,17 @@ func (e *Engine) executeSend(ctx context.Context, item store.DueCampaignContact,
 			e.notify(ctx, "attachment_failed", "Вложения недоступны", attErr.Error(), "campaign", item.CampaignID)
 			return
 		}
+		headersJSON, headerErr := e.unsubscribeHeaders(ctx, campaign, contact)
+		if headerErr != nil {
+			_ = e.store.SetCampaignContactState(ctx, item.CampaignID, item.ContactID, "failed", node.Key, "", "", "")
+			e.notify(ctx, "unsubscribe_failed", "Не удалось создать ссылку отписки", headerErr.Error(), "campaign", item.CampaignID)
+			return
+		}
 		idempotency := fmt.Sprintf("campaign:%d:contact:%d:node:%s:v%d", item.CampaignID, item.ContactID, node.Key, campaign.CurrentVersion)
 		msgID, _, err := e.store.EnqueueOutbound(ctx, store.EnqueueMessage{
 			IdempotencyKey: idempotency, CampaignID: &item.CampaignID, ContactID: &item.ContactID,
 			AccountID: account.ID, Kind: "campaign", ToEmail: contact.Email, FromEmail: account.Email,
-			Subject: r.Subject, BodyHTML: r.HTML, BodyText: r.Text, AttachmentsJSON: attachmentsJSON, ScheduledAt: store.NowUTC(),
+			Subject: r.Subject, BodyHTML: r.HTML, BodyText: r.Text, AttachmentsJSON: attachmentsJSON, HeadersJSON: headersJSON, ScheduledAt: store.NowUTC(),
 		})
 		if err != nil {
 			e.setError(err)
@@ -524,12 +530,18 @@ func (e *Engine) executeSend(ctx context.Context, item store.DueCampaignContact,
 		e.notify(ctx, "attachment_failed", "Вложения недоступны", attErr.Error(), "campaign", item.CampaignID)
 		return
 	}
+	headersJSON, headerErr := e.unsubscribeHeaders(ctx, campaign, contact)
+	if headerErr != nil {
+		_ = e.store.SetCampaignContactState(ctx, item.CampaignID, item.ContactID, "failed", node.Key, "", "", "")
+		e.notify(ctx, "unsubscribe_failed", "Не удалось создать ссылку отписки", headerErr.Error(), "campaign", item.CampaignID)
+		return
+	}
 	idempotency := fmt.Sprintf("campaign:%d:contact:%d:node:%s:v%d", item.CampaignID, item.ContactID, node.Key, campaign.CurrentVersion)
 	msgID, _, err := e.store.EnqueueOutbound(ctx, store.EnqueueMessage{
 		IdempotencyKey: idempotency, CampaignID: &item.CampaignID, ContactID: &item.ContactID,
 		AccountID: account.ID, TemplateVersionID: &version.ID, Kind: "campaign",
 		ToEmail: contact.Email, FromEmail: account.Email, Subject: rendered.Subject,
-		BodyHTML: rendered.HTML, BodyText: rendered.Text, AttachmentsJSON: attachmentsJSON, Variant: variant, ScheduledAt: store.NowUTC(),
+		BodyHTML: rendered.HTML, BodyText: rendered.Text, AttachmentsJSON: attachmentsJSON, HeadersJSON: headersJSON, Variant: variant, ScheduledAt: store.NowUTC(),
 	})
 	if err != nil {
 		e.setError(err)
@@ -618,6 +630,33 @@ func loadQueuedAttachments(dataDir, raw string) ([]mailer.Attachment, error) {
 	return out, nil
 }
 
+func (e *Engine) unsubscribeHeaders(ctx context.Context, campaign *store.Campaign, contact *store.Contact) (string, error) {
+	base := e.store.UnsubscribeBaseURL(ctx)
+	if base == "" {
+		return "{}", nil
+	}
+	if !strings.HasPrefix(base, "https://") && !strings.HasPrefix(base, "http://127.0.0.1") && !strings.HasPrefix(base, "http://localhost") {
+		return "", errors.New("unsubscribe public URL must use HTTPS (or loopback HTTP for testing)")
+	}
+	var campaignID *int64
+	if campaign != nil {
+		campaignID = &campaign.ID
+	}
+	token, err := e.store.CreateUnsubscribeToken(ctx, contact.Email, campaignID, &contact.ID)
+	if err != nil {
+		return "", err
+	}
+	headers := map[string]string{
+		"List-Unsubscribe":      "<" + base + "/u/" + token + ">",
+		"List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+	}
+	raw, err := json.Marshal(headers)
+	if err != nil {
+		return "", err
+	}
+	return string(raw), nil
+}
+
 func (e *Engine) sendAIDraft(ctx context.Context, item store.DueCampaignContact, node store.WorkflowNode, campaign *store.Campaign, contact *store.Contact) {
 	draft, err := e.store.LatestApprovedAIDraft(ctx, item.CampaignID, item.ContactID)
 	if err != nil || draft.Status != "approved" {
@@ -636,11 +675,17 @@ func (e *Engine) sendAIDraft(ctx context.Context, item store.DueCampaignContact,
 	if bodyHTML == "" {
 		bodyHTML = "<p>" + strings.ReplaceAll(html.EscapeString(bodyText), "\n", "<br>") + "</p>"
 	}
+	headersJSON, headerErr := e.unsubscribeHeaders(ctx, campaign, contact)
+	if headerErr != nil {
+		_ = e.store.SetCampaignContactState(ctx, item.CampaignID, item.ContactID, "failed", node.Key, "", "", "")
+		e.notify(ctx, "unsubscribe_failed", "Не удалось создать ссылку отписки", headerErr.Error(), "campaign", item.CampaignID)
+		return
+	}
 	idempotency := fmt.Sprintf("campaign:%d:contact:%d:node:%s:v%d", item.CampaignID, item.ContactID, node.Key, campaign.CurrentVersion)
 	msgID, _, err := e.store.EnqueueOutbound(ctx, store.EnqueueMessage{
 		IdempotencyKey: idempotency, CampaignID: &item.CampaignID, ContactID: &item.ContactID,
 		AccountID: account.ID, Kind: "campaign", ToEmail: contact.Email, FromEmail: account.Email,
-		Subject: draft.Subject, BodyHTML: bodyHTML, BodyText: bodyText, ScheduledAt: store.NowUTC(),
+		Subject: draft.Subject, BodyHTML: bodyHTML, BodyText: bodyText, HeadersJSON: headersJSON, ScheduledAt: store.NowUTC(),
 	})
 	if err != nil {
 		e.setError(err)
@@ -873,6 +918,11 @@ func (e *Engine) sendOne(ctx context.Context, msg *store.ClaimedMessage) error {
 		From: account.Email, FromName: account.DisplayName, To: msg.ToEmail, Subject: msg.Subject,
 		HTML: msg.BodyHTML, Text: msg.BodyText, MessageID: msg.MessageID, InReplyTo: msg.InReplyTo,
 		Attachments: attachments,
+	}
+	var headers map[string]string
+	_ = json.Unmarshal([]byte(msg.HeadersJSON), &headers)
+	if len(headers) > 0 {
+		mailMsg.Headers = headers
 	}
 	var refs []string
 	_ = json.Unmarshal([]byte(msg.ReferencesJSON), &refs)

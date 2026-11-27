@@ -10,6 +10,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"runtime"
 	"strconv"
 	"strings"
@@ -84,6 +85,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/settings", s.authed(s.handleSettings))
 	mux.HandleFunc("PUT /api/settings", s.authed(s.handleSaveSettings))
 	mux.HandleFunc("GET /api/audit", s.authed(s.handleAudit))
+
+	mux.HandleFunc("GET /u/{token}", s.handleUnsubscribePage)
+	mux.HandleFunc("POST /u/{token}", s.handleUnsubscribePage)
 
 	mux.HandleFunc("GET /api/dashboard", s.authed(s.handleDashboard))
 	mux.HandleFunc("GET /api/analytics", s.authed(s.handleAnalytics))
@@ -245,13 +249,14 @@ func (s *Server) middleware(next http.Handler) http.Handler {
 			http.Error(w, "loopback only", http.StatusForbidden)
 			return
 		}
-		if !security.ValidateHost(r, s.deps.Host) {
+		publicUnsubscribe := strings.HasPrefix(r.URL.Path, "/u/")
+		if !publicUnsubscribe && !security.ValidateHost(r, s.deps.Host) {
 			http.Error(w, "invalid host", http.StatusForbidden)
 			return
 		}
 		// ValidateHost is also used to reject DNS-rebinding names. The exact
 		// expected host is checked below through the configured listener.
-		if r.URL.Path != "/oauth/google/callback" && !strings.HasPrefix(r.URL.Path, "/api/") && !security.ValidateOrigin(r) {
+		if !publicUnsubscribe && r.URL.Path != "/oauth/google/callback" && !strings.HasPrefix(r.URL.Path, "/api/") && !security.ValidateOrigin(r) {
 			http.Error(w, "invalid origin", http.StatusForbidden)
 			return
 		}
@@ -484,7 +489,7 @@ func (s *Server) handleSaveSettings(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_json", err.Error())
 		return
 	}
-	allowed := []string{"profile.", "ui.", "limits.", "notifications.", "ai.", "security.", "backup.", "tracking."}
+	allowed := []string{"profile.", "ui.", "limits.", "notifications.", "ai.", "security.", "backup.", "tracking.", "unsubscribe."}
 	for k := range values {
 		ok := false
 		for _, prefix := range allowed {
@@ -496,6 +501,24 @@ func (s *Server) handleSaveSettings(w http.ResponseWriter, r *http.Request) {
 		if !ok {
 			writeError(w, http.StatusBadRequest, "setting_not_allowed", "Настройка не может быть изменена через этот endpoint: "+k)
 			return
+		}
+		if k == "unsubscribe.public_base_url" && strings.TrimSpace(values[k]) != "" {
+			u, err := url.Parse(strings.TrimSpace(values[k]))
+			if err != nil {
+				writeError(w, http.StatusBadRequest, "invalid_public_url", "Некорректный публичный URL отписки.")
+				return
+			}
+			loopback := u.Hostname() == "127.0.0.1" || u.Hostname() == "localhost"
+			if u.Host == "" || (u.Scheme != "https" && !(u.Scheme == "http" && loopback)) {
+				writeError(w, http.StatusBadRequest, "invalid_public_url",
+					"Публичный URL отписки должен быть HTTPS (HTTP разрешён только для loopback-тестов).")
+				return
+			}
+			if u.RawQuery != "" || u.Fragment != "" {
+				writeError(w, http.StatusBadRequest, "invalid_public_url", "Публичный URL не должен содержать query/fragment.")
+				return
+			}
+			values[k] = strings.TrimRight(u.String(), "/")
 		}
 	}
 	if err := s.deps.Store.DB.SetSettings(r.Context(), values); err != nil {

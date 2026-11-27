@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -46,6 +47,7 @@ func TestCampaignEndToEndWithFakeSender(t *testing.T) {
 	}()
 	st := store.New(db, vault, dirs.Root)
 	_ = st.SetSetting(ctx, "profile.company", "MailPilot Test")
+	_ = st.SetSetting(ctx, "unsubscribe.public_base_url", "https://mail.example.com")
 	account, err := st.CreateEmailAccount(ctx, store.EmailAccountInput{
 		Email: "sender@example.com", DisplayName: "Sender", Provider: "smtp", AuthType: "password",
 		Secret: "secret", Username: "sender@example.com", SMTPHost: "127.0.0.1", SMTPPort: 2525,
@@ -133,6 +135,9 @@ func TestCampaignEndToEndWithFakeSender(t *testing.T) {
 		}
 		if len(msg.Attachments) != 1 || msg.Attachments[0].Filename != "report.txt" || string(msg.Attachments[0].Data) != "attachment body" {
 			t.Errorf("attachment was not delivered: %+v", msg.Attachments)
+		}
+		if !strings.HasPrefix(msg.Headers["List-Unsubscribe"], "<https://mail.example.com/u/") || msg.Headers["List-Unsubscribe-Post"] != "List-Unsubscribe=One-Click" {
+			t.Errorf("unsubscribe headers missing: %+v", msg.Headers)
 		}
 		return mailer.Result{Accepted: true, Code: 250}
 	}
