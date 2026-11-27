@@ -39,6 +39,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.0-dev
 | IMAP TLS | `internal/imapsync/client_test.go`, `client_fetch_test.go` | TLS connect, LOGIN, SELECT/UIDVALIDITY, LIST, UID SEARCH + BODY[] fetch against a local TLS IMAP fake |
 | Backup | `internal/backup/service_test.go` | zip archive, DB snapshot, encrypted secret removed, attachment directory |
 | Load import | `internal/importer/load_test.go` | opt-in 10k contacts / 500 companies; parse/import/list/FTS timings |
+| Template attachments | `internal/api/server_test.go`, `internal/store/attachments_test.go`, `internal/engine/engine_test.go` | upload/list/delete, blocked executable, version snapshot, MIME delivery through fake sender |
 | Mail parsing | `internal/mailservice/service_test.go` | MIME text/attachment, sanitization, unsubscribe class, not-interested class |
 
 ### Frontend

@@ -56,6 +56,7 @@ The working name is not part of the architecture. User-visible branding is isola
 ### Campaign engine
 
 - Templates with HTML/text, variables, versions, preview on real contacts.
+- Template attachments up to 25 MB each / 40 MB per version / 10 files, frozen per template version; dangerous executable/Office-macro extensions blocked.
 - Campaigns, audiences, account selection, draft/start/pause/resume/cancel/archive, version freeze.
 - Visual workflow editor (React Flow) with validation, cycle rejection, start/end requirements.
 - Persistent outbound queue in SQLite with idempotency keys, leases, attempts, backoff, SMTP result states.
@@ -94,6 +95,7 @@ The working name is not part of the architecture. User-visible branding is isola
 
 - No cloud sync, licensing server, payments, multi-user mode or public API.
 - No external infrastructure may be deployed by the agent.
+- Outbound attachments are supported for campaign templates; compose/reply attachment picker is still pending.
 - No fake email provider support. Adapters that could not be tested are marked as unverified.
 - No tracking pixels/redirects. The optional tracking schema exists, but the UI does not simulate data without an external HTTPS service.
 - No A/B testing UI or distribution engine yet.
@@ -112,6 +114,7 @@ The working name is not part of the architecture. User-visible branding is isola
 | Safe allowed sending | Engine checks and local TLS SMTP test |
 | Inbound sync | Implemented; IMAP server integration not executed |
 | Templates/variables | Implemented and tested |
+| Template attachments | Implemented, version-frozen, API/engine tested; compose/reply attach pending |
 | Campaigns/workflows | Implemented and engine-tested |
 | Queue survives shutdown | SQLite queue; restart recovery path implemented |
 | DeliveryUnknown no auto-retry | Implemented and engine-tested behavior path |

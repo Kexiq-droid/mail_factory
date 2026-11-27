@@ -72,6 +72,15 @@ A compromised OS account is outside the achievable boundary: any same-user malwa
 - Raw `.eml` stored under `attachments/inbound` with restrictive permissions.
 - Header/message parsing rejects oversized messages (50 MB cap in IMAP fetch).
 
+## Outbound template attachments
+
+- Upload is limited to 25 MB per file, 40 MB per template version and 10 files.
+- Filenames are reduced to a safe basename; storage paths are generated under the data directory and checked with `SafeJoin`.
+- Executable/script and macro-enabled Office extensions are blocked. SVG/HTML uploads are stored as `application/octet-stream`.
+- Files are not antivirus-scanned; the UI states this. Operators remain responsible for what they attach.
+- Deleting an attachment is refused while an outbound message using it is pending/scheduled/deferred/sending.
+- Files are referenced by template version, so a running campaign keeps the attachments frozen at launch.
+
 ## CSV/Excel and formula injection
 
 - Import reads values, never executes formulas.

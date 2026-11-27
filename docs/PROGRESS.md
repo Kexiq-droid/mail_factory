@@ -44,6 +44,7 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 ### Campaigns
 
 - Templates with variable validation, defaults, versions, Tiptap editor and real-contact preview.
+- Per-version template attachments (25 MB/file, 40 MB/version, 10 files) with blocked executable types, version copy, API/UI and campaign delivery.
 - Campaign CRUD, audience/account selection, start/pause/resume/cancel/duplicate/archive.
 - Campaign version snapshot and frozen template versions.
 - React Flow workflow builder with validation: one start, end required, no cycles, no unreachable/dead-end nodes.
@@ -87,6 +88,7 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 | Local TLS SMTP send test | pass |
 | Google OAuth mock flow | pass (PKCE/state, exchange, refresh, callback, account creation) |
 | IMAP TLS integration | pass (TLS connect, LOGIN, SELECT, LIST, UID SEARCH + BODY[] fetch) |
+| Template attachments | pass: upload/list/delete, blocked executable, version snapshot, fake-sender MIME delivery |
 | Real SMTP/IMAP provider test | not performed (no credentials; policy) |
 | macOS build | not performed (Windows host) |
 | Code signing/notarization | not performed (no certificates) |
@@ -96,8 +98,8 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 Final Windows artifacts at verification time:
 
 ```
-portable zip : bbac8bbb3bc60b3ea17805a1ae47aee9388fdfc3a93aabfc6d2f7ad661b9e013
-MailPilot.exe: 245f13650c1ce5f7d4a7d2c1a320d8d13f00f4646c1e77ff2231fab2574058f5
+portable zip : 8eff6874dfd08161eb07b4df9b3023623769ca73585fbef869813d31e17031fc
+MailPilot.exe: f8cbcf9fd95407b4dbbec036e1dd0c9ada91b970d32139e4edd50927572494bf
 ```
 
 Hashes change whenever the frontend bundle or Go code changes; always use the current `dist/*.sha256` file, not this snapshot, for distribution.
@@ -105,7 +107,7 @@ Hashes change whenever the frontend bundle or Go code changes; always use the cu
 
 ## Current known limitations
 
-See `docs/KNOWN_ISSUES.md`. Gmail OAuth is implemented and mock-tested but not live-verified; Google app verification/Gmail API minimal scopes, live providers/IMAP, outbound attachments, A/B testing, AI campaign execution, public unsubscribe link, tracking, macOS signing and 100k-event performance proof remain.
+See `docs/KNOWN_ISSUES.md`. Gmail OAuth is implemented and mock-tested but not live-verified; Google app verification/Gmail API minimal scopes, live providers/IMAP, compose/reply attachments, A/B testing, AI campaign execution, public unsubscribe link, tracking, macOS signing and 100k-event performance proof remain.
 
 ## Next concrete action
 
@@ -114,4 +116,4 @@ See `docs/KNOWN_ISSUES.md`. Gmail OAuth is implemented and mock-tested but not l
 3. Run user-approved live SMTP/IMAP smoke tests (P0); local TLS integration tests exist.
 4. Run a 100k-event queue/analytics load test and long-running memory measurement (P0); 10k import/list/FTS is measured.
 5. Execute macOS build on a Mac runner; sign/notarize if credentials are available.
-6. Implement outbound attachments, A/B testing, AI campaign execution and the public unsubscribe mechanism.
+6. Implement compose/reply attachments, A/B testing, AI campaign execution and the public unsubscribe mechanism.

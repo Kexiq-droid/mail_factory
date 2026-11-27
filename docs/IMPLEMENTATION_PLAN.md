@@ -44,12 +44,13 @@ Status legend: ✅ done and verified, 🟡 implemented but not fully verified, �
 - ✅ Three-pane mailbox, reply/compose, read/archive/delete.
 - 🟡 IMAP sync against a real TLS server (not executed).
 - 🟡 Live Google verification and Gmail API/minimal-scope adapter.
-- ⬜ Outbound attachments, folder flags/IDLE.
+- 🟡 Compose/reply attachment picker; ✅ campaign template attachments. Folder flags/IDLE pending.
 - ⬜ macOS Keychain.
 
 ## Phase 4 — Campaign engine
 
 - ✅ Templates with versioning/variables/preview.
+- ✅ Per-version template attachments with size/type limits and campaign delivery.
 - ✅ Campaign CRUD/start/pause/resume/cancel/duplicate/archive.
 - ✅ Persistent outbound queue, idempotency, leases, stable Message-ID.
 - ✅ Work hours, global/account/hour limits, min interval, warmup caps.
@@ -58,7 +59,7 @@ Status legend: ✅ done and verified, 🟡 implemented but not fully verified, �
 - ✅ Reply stops sequence.
 - ✅ React Flow workflow builder + server graph validation.
 - ✅ Campaign version and template version snapshot.
-- 🟡 Campaign wizard test-send/segment builder; attachments/A-B.
+- 🟡 Campaign wizard test-send/segment builder; A/B.
 - ⬜ AI node execution inside campaign, advanced conditions.
 - ⬜ Full unsubscribe HTTPS service.
 

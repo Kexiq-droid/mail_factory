@@ -19,7 +19,7 @@ SQLite 3 (WAL) via `modernc.org/sqlite` (no CGO). The schema is embedded and app
 | CRM | `companies`, `contacts`, `contact_emails`, `contact_permissions`, `contact_statuses`, `tags`, `contact_tags`, `company_tags`, `custom_fields`, `custom_field_values`, `contact_segments` |
 | Import | `import_batches`, `import_errors` |
 | Mail accounts | `email_accounts`, `email_account_policies`, `account_health_snapshots`, `account_usage_counters`, `global_usage_counters` |
-| Templates | `templates`, `template_versions`, `template_attachments` |
+| Templates | `templates`, `template_versions`, `template_attachments` (per-version frozen files) |
 | Campaigns/workflows | `campaigns`, `campaign_versions`, `campaign_contacts`, `campaign_accounts`, `workflows`, `workflow_versions`, `workflow_nodes`, `workflow_edges`, `workflow_executions`, `workflow_step_executions` |
 | Queue | `scheduled_jobs`, `outbound_messages`, `delivery_attempts`, `delivery_events` |
 | Inbox | `mail_threads`, `mail_folders`, `inbound_messages`, `mail_attachments`, `imap_sync_state`, `reply_classifications` |
@@ -50,6 +50,7 @@ SQLite 3 (WAL) via `modernc.org/sqlite` (no CGO). The schema is embedded and app
 
 - `0001_init.sql` — full initial schema, seed statuses/settings, FTS triggers.
 - `0002_oauth.sql` — `oauth_clients` (encrypted Google client secret) and `oauth_states.payload_json` for the desktop OAuth flow.
+- `0003_attachments.sql` — `template_attachments.template_version_id` and `sha256`; attachment rows are copied when a new template version is created.
 - To evolve: add `000N_description.sql`, update the schema version constant and `docs/DATABASE.md`, run `go test ./...` and start once against a copy of a real data directory.
 
 ## Backup and restore

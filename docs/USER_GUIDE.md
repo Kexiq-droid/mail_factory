@@ -64,7 +64,11 @@ Imported contacts have permission status **«Не подтверждено»**. 
 5. Save a new version, then preview on a real contact.
 6. Missing variables block sending until fixed or defaulted.
 
-The template editor stores every save as a new version. A running campaign freezes the template version used when it starts.
+The template editor stores every save as a new version. A running campaign freezes the template version and its attachments when it starts.
+
+### Template attachments
+
+In the template editor, use **Вложения → Прикрепить файл**. Limits: 25 MB per file, 40 MB per version, 10 files. Executable/script and macro-enabled Office files are rejected. Files are copied into the new template version on save; a queued campaign keeps the frozen version. Deleting an attachment is blocked while a queued message uses it.
 
 ## Campaigns
 
