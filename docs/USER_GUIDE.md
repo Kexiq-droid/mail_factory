@@ -87,6 +87,10 @@ Before starting, the app checks contacts, accounts, workflow validity and freeze
 
 Controls: start, pause, resume, cancel, duplicate, archive. Pausing preserves pending queue entries; cancel and reply stop them.
 
+### AI draft node
+
+Add an **ИИ-черновик** node before a send node, select a prompt, and switch the send node to **Использовать согласованный ИИ-черновик**. The engine generates a draft for each contact and pauses the contact for approval. Open the campaign, review the subject/body in **ИИ-черновики**, then approve or reject. Only an approved draft is queued. There is no auto-approval; generated text can be wrong and must be reviewed.
+
 ### A/B testing
 
 In a **send email** node choose **Шаблон A**, a different **A/B шаблон B**, and the share of A (1–99%). Both template versions are frozen when the campaign starts. Assignment is deterministic per campaign/contact/node, so a contact never flips variants. Analytics shows sent/replies/positive/reply-rate per variant. The app does not declare a winner automatically; treat small samples as inconclusive.
@@ -94,7 +98,7 @@ In a **send email** node choose **Шаблон A**, a different **A/B шабло
 ### Workflow builder
 
 - Drag nodes onto the canvas, connect right handle to left handle.
-- Supported nodes: start, send email, AI draft placeholder, wait, check reply, condition, change status, add tag, notify, manual approval, end.
+- Supported nodes: start, send email, AI draft, wait, check reply, condition, change status, add tag, notify, manual approval, end.
 - Invalid graphs are rejected: cycles, missing start/end, unreachable nodes, missing outgoing edges.
 - Edges can carry a `branch` condition (`true`/`false`) for condition nodes via `condition_json`.
 - AI nodes pause for manual review; they do not auto-send.

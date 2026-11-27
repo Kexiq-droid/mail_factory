@@ -11,7 +11,7 @@ Priority ordering is by user safety and release readiness, not by UI polish.
 5. **Windows Authenticode signing** and installer.
 6. **Arbitrary compose/reply uploads** and optional antivirus/attachment-retention policy; template-library picking is implemented.
 7. **A/B experiment guardrails** (minimum sample, automatic winner warning, per-campaign variant detail); basic deterministic A/B is implemented.
-8. **AI campaign node** integrated with generation/review, not just manual pause.
+8. **AI draft batch approval and auto-approval policy**; single-contact generation/approval is implemented.
 9. **Public unsubscribe HTTPS service** or provider unsubscribe mechanism; do not launch campaigns legally requiring a link until then.
 
 ## P1 — important completeness

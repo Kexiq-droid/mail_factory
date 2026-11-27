@@ -79,7 +79,7 @@ The working name is not part of the architecture. User-visible branding is isola
 - Prompt library with versions, system/user prompts, variables, test generation.
 - Knowledge base with local search and explicit selection.
 - Prompt-injection guard: context is untrusted DATA and cannot issue instructions.
-- AI does not send mail; generated content is a draft and must be reviewed.
+- AI does not send mail directly. The campaign AI node generates a per-contact draft, pauses for approval, and only an approved draft can be enqueued by a `use_ai_draft` send node.
 
 ### Notifications, analytics, scheduler, backup
 

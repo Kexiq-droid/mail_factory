@@ -61,7 +61,7 @@ Status legend: ✅ done and verified, 🟡 implemented but not fully verified, �
 - ✅ A/B template selection on send nodes with deterministic split and variant analytics.
 - ✅ Campaign version and template version snapshot.
 - 🟡 Campaign wizard test-send/segment builder; A/B guardrails.
-- ⬜ AI node execution inside campaign, advanced conditions.
+- ✅ AI draft node with approval gate; ⬜ batch approval and advanced conditions.
 - ⬜ Full unsubscribe HTTPS service.
 
 ## Phase 5 — Deliverability

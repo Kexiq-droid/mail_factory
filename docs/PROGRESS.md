@@ -63,6 +63,7 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 - SPF/DMARC/MX/DKIM-known-selector checks.
 - Explainable Account Health Score and snapshots.
 - AI providers (OpenAI-compatible), prompts, knowledge base, generation, usage/cost, limits, encrypted keys, prompt-injection guard.
+- AI campaign node: per-contact draft generation, approval gate, campaign detail review UI, approved-draft send path.
 - Dashboard and analytics endpoints from real data; CSV/XLSX export.
 - Scheduler month view and manual tasks.
 - In-app notifications, Telegram/email channels, dispatcher.
@@ -96,6 +97,7 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 | Demo seeding | pass: three contacts/one company/one template/one campaign; second seed is idempotent |
 | Template attachments | pass: upload/list/delete, blocked executable, version snapshot, fake-sender MIME delivery |
 | A/B split | pass: deterministic distribution test (1000 contacts, 50/50 within bounds) |
+| AI draft flow | pass: generation → manual approval → queued send → used |
 | Real SMTP/IMAP provider test | not performed (no credentials; policy) |
 | macOS build | not performed (Windows host) |
 | Code signing/notarization | not performed (no certificates) |
@@ -105,8 +107,8 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 Final Windows artifacts at verification time:
 
 ```
-portable zip : 58940228b228295ae604620ea47c0ba77ba28f2cf17438479bc9fca235176b0f
-MailPilot.exe: 4eaa4e16c20d0d18ab82860369a7d827fecd6f9ba6a660d6b86d7cb9ee675426
+portable zip : 331e39ed13c10d299d58f6791290223b2b0f2c05a675239f90ab6140ad702e2b
+MailPilot.exe: 9c8bb5dff4246a3348d9bae049dda90eb6fae2cc38425c893204c67f456f8a5a
 ```
 
 Hashes change whenever the frontend bundle or Go code changes; always use the current `dist/*.sha256` file, not this snapshot, for distribution.
@@ -114,7 +116,7 @@ Hashes change whenever the frontend bundle or Go code changes; always use the cu
 
 ## Current known limitations
 
-See `docs/KNOWN_ISSUES.md`. Gmail OAuth is implemented and mock-tested but not live-verified; Google app verification/Gmail API minimal scopes, live providers/IMAP, AI campaign execution, public unsubscribe link, tracking, macOS signing, analytics-query latency and long-running memory proof remain.
+See `docs/KNOWN_ISSUES.md`. Gmail OAuth is implemented and mock-tested but not live-verified; Google app verification/Gmail API minimal scopes, live providers/IMAP, public unsubscribe link, tracking, macOS signing, analytics-query latency and long-running memory proof remain.
 
 ## Next concrete action
 
@@ -123,4 +125,4 @@ See `docs/KNOWN_ISSUES.md`. Gmail OAuth is implemented and mock-tested but not l
 3. Run user-approved live SMTP/IMAP smoke tests (P0); local TLS integration tests exist.
 4. Run analytics-query latency and long-running memory measurements on the 100k dataset (P0); raw insert/count is measured.
 5. Execute macOS build on a Mac runner; sign/notarize if credentials are available.
-6. Implement AI campaign execution and the public unsubscribe mechanism.
+6. Implement the public unsubscribe mechanism and AI batch approval/auto-approval policy.

@@ -10,7 +10,7 @@ This file is deliberately blunt. Items are not hidden behind “future enhanceme
 4. **macOS build untested.** Scripts and CI config exist; no macOS host was available. Signing/notarization not performed.
 5. **Windows build is unsigned.** SmartScreen warning is expected.
 6. **Compose/reply attachments come from the template library only.** Arbitrary attach-at-send upload is not implemented, and files are not antivirus-scanned.
-7. **AI campaign node is a manual-review placeholder.** It does not auto-generate/send inside a running campaign.
+7. **AI campaign node requires manual approval.** It generates a per-contact draft; there is no auto-approval mode and no batch approval UI.
 8. **Public unsubscribe link service is absent.** Campaigns legally requiring a working unsubscribe URL must not be launched. Opt-out by reply is supported.
 9. **Tracking module is absent.** No open/click data is fabricated; schema only.
 
