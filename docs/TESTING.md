@@ -42,6 +42,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.0-dev
 | A/B split | `internal/engine/variant_test.go` | deterministic variant, 50/50 bounds, split clamping |
 | AI draft | `internal/engine/ai_test.go` | generation, manual approval, approved-draft send, used state |
 | Unsubscribe | `internal/api/server_test.go`, `internal/engine/engine_test.go` | public token page, suppression, List-Unsubscribe headers |
+| Rate limiter | internal/security/ratelimit_test.go | fixed window and reset |
 | Tracking | `internal/api/server_test.go`, `internal/engine/engine_test.go` | pixel, click redirect, event rows, HTML injection, opt-in |
 | Load import | `internal/importer/load_test.go` | opt-in 10k contacts / 500 companies; parse/import/list/FTS timings |
 | Load events | `internal/store/load_events_test.go` | opt-in 100k outbound messages + 100k delivery events; insert/count timings |

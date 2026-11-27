@@ -26,7 +26,7 @@ All notable changes to this local build.
 - AI provider manager, prompt library, knowledge base, encrypted keys, usage/cost.
 - AI campaign draft node with mandatory per-contact approval and approved-draft send.
 - Token-based public unsubscribe page, global suppression and List-Unsubscribe headers.
-- Optional opt-in open pixel/click tracking with bot flag and analytics totals.
+- Optional opt-in open pixel/click tracking with bot flag, analytics totals, per-campaign opens/clicks and public endpoint rate limiting.
 - Dashboard, analytics, CSV/XLSX export.
 - Scheduler with manual tasks.
 - In-app, Telegram and email notification channels.

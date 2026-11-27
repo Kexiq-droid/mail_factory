@@ -101,7 +101,8 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 | A/B split | pass: deterministic distribution test (1000 contacts, 50/50 within bounds) |
 | AI draft flow | pass: generation → manual approval → queued send → used |
 | Unsubscribe | pass: public page, one-time token, suppression, List-Unsubscribe headers |
-| Tracking | pass: pixel, 302 redirect, event rows, HTML injection; disabled by default |
+| Tracking | pass: pixel, 302 redirect, event rows, HTML injection; per-campaign opens/clicks; disabled by default |
+| Rate limiter | pass: fixed window and reset |
 | Real SMTP/IMAP provider test | not performed (no credentials; policy) |
 | macOS build | not performed (Windows host) |
 | Code signing/notarization | not performed (no certificates) |
@@ -111,8 +112,8 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 Final Windows artifacts at verification time:
 
 ```
-portable zip : 76a48754d7fa0f34c645d1f25b91e75539d24456c276128b345f7f7e6a2e60ab
-MailPilot.exe: 105da28f7fa4df60bc7f84660a852f0d184f4b9144efce6dbddfd2f0c032b150
+portable zip : 4be29dc376f8ac03ef4cea884d6cdc85c72840ea2042881ad081806e4d0c38fb
+MailPilot.exe: 778577c66eb36b88cdd7b32a0f58ff2649c74debaa87122fd576e686fb74f7cf
 ```
 
 Hashes change whenever the frontend bundle or Go code changes; always use the current `dist/*.sha256` file, not this snapshot, for distribution.
