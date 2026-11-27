@@ -16,6 +16,7 @@ import {
   List,
   ListOrdered,
   MoreHorizontal,
+  Paperclip,
   Plus,
   Quote,
   Redo2,
@@ -24,13 +25,14 @@ import {
   Star,
   Trash2,
   Undo2,
+  Upload,
   Variable,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { del, get, post, put } from '@/lib/api'
-import type { Contact, Page, RenderedTemplate, Template, TemplateVersion } from '@/lib/types'
+import { api, del, get, post, put } from '@/lib/api'
+import type { Contact, Page, RenderedTemplate, Template, TemplateAttachment, TemplateVersion } from '@/lib/types'
 import { cn } from '@/lib/cn'
-import { formatDateTime } from '@/lib/format'
+import { formatDateTime, humanSize } from '@/lib/format'
 import { useApp } from '@/app/AppProvider'
 import {
   Button,
@@ -264,6 +266,44 @@ export function TemplateEditorPage() {
     queryKey: ['contacts', 'preview-picker'],
     queryFn: () => get<Page<Contact>>('/api/contacts?page_size=100'),
   })
+  const attachments = useQuery({
+    queryKey: ['template-attachments', templateID],
+    queryFn: () => get<TemplateAttachment[]>(`/api/templates/${templateID}/attachments`),
+    enabled: Number.isFinite(templateID) && templateID > 0,
+  })
+  const [uploading, setUploading] = React.useState(false)
+  const fileRef = React.useRef<HTMLInputElement>(null)
+
+  const uploadAttachment = async (file: File) => {
+    if (file.size > 25 << 20) {
+      toast.error('Файл больше 25 МБ')
+      return
+    }
+    setUploading(true)
+    try {
+      const form = new FormData()
+      form.append('file', file)
+      await api(`/api/templates/${templateID}/attachments`, { method: 'POST', body: form })
+      toast.success('Вложение добавлено')
+      void attachments.refetch()
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Не удалось добавить вложение')
+    } finally {
+      setUploading(false)
+      if (fileRef.current) fileRef.current.value = ''
+    }
+  }
+
+  const removeAttachment = async (attachment: TemplateAttachment) => {
+    if (!window.confirm(`Удалить вложение «${attachment.filename}»?`)) return
+    try {
+      await del(`/api/templates/${templateID}/attachments/${attachment.id}`)
+      toast.success('Вложение удалено')
+      void attachments.refetch()
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Не удалось удалить вложение')
+    }
+  }
 
   const editor = useEditor({
     extensions: [StarterKit],
@@ -315,6 +355,7 @@ export function TemplateEditorPage() {
       setDirty(false)
       void queryClient.invalidateQueries({ queryKey: ['template', templateID] })
       void queryClient.invalidateQueries({ queryKey: ['templates'] })
+      void queryClient.invalidateQueries({ queryKey: ['template-attachments', templateID] })
     },
     onError: (error) => toast.error(error instanceof Error ? error.message : 'Не удалось сохранить шаблон'),
   })
@@ -497,6 +538,71 @@ export function TemplateEditorPage() {
                     <span className="text-[9.5px] text-faint">{formatDateTime(version.created_at, timezone)}</span>
                   </div>
                 ))}
+              </div>
+            </Card>
+
+            <Card>
+              <div className="flex items-center justify-between border-b border-line px-3 py-2">
+                <span className="flex items-center gap-1.5 text-[12px] font-semibold">
+                  <Paperclip className="h-3.5 w-3.5 text-faint" /> Вложения
+                </span>
+                <span className="text-[10px] text-faint">{attachments.data?.length ?? 0}/10</span>
+              </div>
+              <div className="divide-y divide-line">
+                {attachments.data?.length ? attachments.data.map((attachment) => (
+                  <div key={attachment.id} className="px-3 py-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <a
+                          href={`/api/templates/${templateID}/attachments/${attachment.id}/download`}
+                          className="block truncate text-[11px] font-medium hover:text-accent"
+                          title={attachment.filename}
+                        >
+                          {attachment.filename}
+                        </a>
+                        <div className="mt-0.5 text-[9.5px] text-faint">
+                          {humanSize(attachment.size)} · {attachment.content_type}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void removeAttachment(attachment)}
+                        className="rounded p-1 text-faint hover:bg-danger/10 hover:text-danger"
+                        aria-label={`Удалить ${attachment.filename}`}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                )) : (
+                  <p className="px-3 py-4 text-[10.5px] leading-relaxed text-faint">
+                    Вложений нет. Файлы прикрепляются к текущей версии шаблона и попадают в каждое письмо кампании.
+                  </p>
+                )}
+              </div>
+              <div className="border-t border-line p-3">
+                <input
+                  ref={fileRef}
+                  type="file"
+                  className="hidden"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0]
+                    if (file) void uploadAttachment(file)
+                  }}
+                />
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="w-full"
+                  loading={uploading}
+                  disabled={(attachments.data?.length ?? 0) >= 10}
+                  onClick={() => fileRef.current?.click()}
+                >
+                  <Upload className="h-3.5 w-3.5" /> Прикрепить файл
+                </Button>
+                <p className="mt-2 text-[9.5px] leading-relaxed text-faint">
+                  До 25 МБ на файл, 40 МБ на версию. Исполняемые файлы и макросы Office блокируются. Файлы не сканируются антивирусом.
+                </p>
               </div>
             </Card>
           </div>

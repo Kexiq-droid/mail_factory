@@ -255,6 +255,17 @@ export interface TemplateVersion {
   created_at: string
 }
 
+export interface TemplateAttachment {
+  id: ID
+  template_id: ID
+  template_version_id: ID
+  filename: string
+  content_type: string
+  size: number
+  sha256: string
+  created_at: string
+}
+
 export interface RenderedTemplate {
   subject: string
   html: string
