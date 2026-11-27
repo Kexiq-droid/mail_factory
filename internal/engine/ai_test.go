@@ -104,8 +104,12 @@ func TestAIDraftApprovalFlow(t *testing.T) {
 	if len(drafts) != 1 || drafts[0].Status != "draft" || aiFake.calls != 1 {
 		t.Fatalf("unexpected drafts=%+v calls=%d", drafts, aiFake.calls)
 	}
-	if err := st.ApproveAIDraft(ctx, campaign.ID, drafts[0].ID); err != nil {
+	approved, err := st.ApproveAllAIDrafts(ctx, campaign.ID)
+	if err != nil {
 		t.Fatal(err)
+	}
+	if approved != 1 {
+		t.Fatalf("expected one approved draft, got %d", approved)
 	}
 	for i := 0; i < 4; i++ {
 		e.tick()

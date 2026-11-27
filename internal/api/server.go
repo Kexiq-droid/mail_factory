@@ -224,6 +224,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/templates/{id}/versions", s.authed(s.handleTemplateVersions))
 	mux.HandleFunc("POST /api/templates/{id}/preview", s.authed(s.handlePreviewTemplate))
 	mux.HandleFunc("GET /api/campaigns/{id}/ai-drafts", s.authed(s.handleCampaignAIDrafts))
+	mux.HandleFunc("POST /api/campaigns/{id}/ai-drafts/approve-all", s.authed(s.handleApproveAllAIDrafts))
+	mux.HandleFunc("POST /api/campaigns/{id}/ai-drafts/reject-all", s.authed(s.handleRejectAllAIDrafts))
 	mux.HandleFunc("POST /api/campaigns/{id}/ai-drafts/{draftID}/approve", s.authed(s.handleApproveAIDraft))
 	mux.HandleFunc("POST /api/campaigns/{id}/ai-drafts/{draftID}/reject", s.authed(s.handleRejectAIDraft))
 

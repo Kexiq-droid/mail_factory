@@ -565,6 +565,16 @@ function CampaignDetailDialog({ campaignID, onClose }: { campaignID: number | nu
     },
     onError: (error) => toast.error(error instanceof Error ? error.message : 'Не удалось обработать черновик'),
   })
+  const batchDraftAction = useMutation({
+    mutationFn: (action: 'approve' | 'reject') =>
+      post(`/api/campaigns/${campaignID}/ai-drafts/${action}-all`),
+    onSuccess: (_, action) => {
+      toast.success(action === 'approve' ? 'Все черновики согласованы' : 'Все черновики отклонены')
+      void queryClient.invalidateQueries({ queryKey: ['campaign-ai-drafts', campaignID] })
+      void queryClient.invalidateQueries({ queryKey: ['campaign', campaignID] })
+    },
+    onError: (error) => toast.error(error instanceof Error ? error.message : 'Не удалось обработать черновики'),
+  })
   const detail = query.data?.campaign
   return (
     <Dialog open={Boolean(campaignID)} onOpenChange={(value) => !value && onClose()}>
@@ -620,7 +630,15 @@ function CampaignDetailDialog({ campaignID, onClose }: { campaignID: number | nu
                 <div className="mt-5">
                   <div className="mb-2 flex items-center justify-between">
                     <div className="flex items-center gap-1.5 text-[12px] font-semibold"><Sparkles className="h-3.5 w-3.5 text-info" /> ИИ-черновики</div>
-                    <Badge variant="outline">{aiDrafts.data.length}</Badge>
+                    <div className="flex items-center gap-1.5">
+                      {aiDrafts.data.some((draft) => draft.status === 'draft') ? (
+                        <>
+                          <Button size="sm" variant="secondary" loading={batchDraftAction.isPending} onClick={() => batchDraftAction.mutate('approve')}>Согласовать все</Button>
+                          <Button size="sm" variant="ghost" onClick={() => batchDraftAction.mutate('reject')}>Отклонить все</Button>
+                        </>
+                      ) : null}
+                      <Badge variant="outline">{aiDrafts.data.length}</Badge>
+                    </div>
                   </div>
                   <div className="space-y-2">
                     {aiDrafts.data.map((draft) => (
