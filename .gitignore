@@ -21,6 +21,8 @@ test-results/
 .e2e-out.txt
 .e2e-err.txt
 screenshots/
+!docs/screenshots/
+!docs/screenshots/**
 dist/
 
 .prod-test/
