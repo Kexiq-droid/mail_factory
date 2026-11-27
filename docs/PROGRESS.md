@@ -105,7 +105,7 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 | Tracking | pass: pixel, 302 redirect, event rows, HTML injection; per-campaign opens/clicks; disabled by default |
 | Rate limiter | pass: fixed window and reset; public endpoints keyed by token |
 | Real SMTP/IMAP provider test | not performed (no credentials; policy) |
-| macOS build | not performed (Windows host) |
+| macOS build | cross-compiled arm64/amd64 only; not executed or signed |
 | Code signing/notarization | not performed (no certificates) |
 | 10k-contact load test | pass: 10,000 rows imported in 2.958s; list 6ms; FTS 1ms (opt-in test) |
 | 100k-event load test | pass: 100,000 messages + 100,000 events inserted in 3.366s; counts 136ms |

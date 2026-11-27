@@ -7,7 +7,7 @@ This file is deliberately blunt. Items are not hidden behind “future enhanceme
 1. **Gmail OAuth is implemented but not live-verified.** The PKCE loopback flow, token refresh, account creation and callback are covered by mock tests. No Google credentials or verified OAuth client were available; Google app verification for the `https://mail.google.com/` scope is still required for public distribution. Gmail API/minimal-scope adapter is not implemented.
 2. **No live provider verification.** Gmail, Yandex and Mail.ru were not tested with real accounts in development. Generic SMTP and IMAP sync are tested against local TLS fakes (including UID search/fetch), but not against a real provider.
 3. **Long-running soak memory proof is incomplete.** A 10k import is 2.96s, 100k messages+events insert in 3.37s, and the 100k analytics query takes 425ms with a 1.6 MB heap after GC. A 30-query short soak shows stable heap; a multi-hour soak was not run.
-4. **macOS build untested.** Scripts and CI config exist; no macOS host was available. Signing/notarization not performed.
+4. **macOS build untested.** Darwin arm64/amd64 cross-compiles succeed from Windows, but the bundles were not executed on macOS; no universal binary, signing or notarization.
 5. **Windows build is unsigned.** SmartScreen warning is expected.
 6. **Ad-hoc compose/reply attachments are not antivirus-scanned.** Uploads are size/type-limited and cleaned after 24h, but there is no AV engine.
 7. **AI campaign node requires manual approval.** It generates a per-contact draft; batch approve/reject is available, but there is no auto-approval mode.

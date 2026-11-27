@@ -118,7 +118,7 @@ With `MAILPILOT_SOAK=1` the same test runs 30 analytics queries: 22.4s, heap 1.6
 - Live Google OAuth, Yandex/Mail.ru SMTP/IMAP with real credentials (policy: no real commercial email or paid external calls).
 - Live Telegram bot or paid AI provider.
 - Long-running soak memory ceilings; analytics query/heap and raw 100k inserts are measured below.
-- macOS app bundle, signing and notarization.
+- macOS execution, signing and notarization; Darwin cross-compilation is checked, but not run.
 - Windows Authenticode signing.
 - External HTTPS tracking service.
 
@@ -133,6 +133,10 @@ With `MAILPILOT_SOAK=1` the same test runs 30 analytics queries: 22.4s, heap 1.6
 ## Standalone artifact smoke
 
 `scripts/smoke-release.ps1` extracts the portable ZIP, starts the embedded exe with `--demo`, verifies `/api/health`, demo seeding and migrations, and cleans up.
+
+## Cross-compiled macOS check
+
+`scripts/build-macos-cross.ps1` builds Darwin arm64/amd64 binaries and unsigned app ZIPs from Windows. Both builds succeed; neither is executed on macOS.
 
 ## Release gate
 
