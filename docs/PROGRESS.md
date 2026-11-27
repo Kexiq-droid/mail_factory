@@ -63,7 +63,7 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 - SPF/DMARC/MX/DKIM-known-selector checks.
 - Explainable Account Health Score and snapshots.
 - AI providers (OpenAI-compatible), prompts, knowledge base, generation, usage/cost, limits, encrypted keys, prompt-injection guard.
-- AI campaign node: per-contact draft generation, approval gate, campaign detail review UI, approved-draft send path.
+- AI campaign node: per-contact draft generation, single and batch approval, campaign detail review UI, approved-draft send path.
 - Public unsubscribe: capability tokens, `/u/{token}` confirmation page, global suppression, pending cancellation and List-Unsubscribe headers (requires HTTPS tunnel).
 - Optional tracking: opt-in pixel/click tokens, rewritten links, bot flag, analytics totals (disabled by default).
 - Dashboard and analytics endpoints from real data; CSV/XLSX export.
@@ -113,8 +113,8 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 Final Windows artifacts at verification time:
 
 ```
-portable zip : 9688b894955dd1a3a804dc0b291b48632681851d0518167c575f40d3950495f0
-MailPilot.exe: e1212154406977456beb7aa40ceb44733181e374e19555448e66fd451313fb46
+portable zip : 239a83cca0f1d096000060c5f81270daf99a4d0c56f2bc89c775c5e69ee4b4c8
+MailPilot.exe: 41eb5ee53c7a8ddc2482feb407fdc179eed46220d7b2c96c825968f181dec91d
 ```
 
 Hashes change whenever the frontend bundle or Go code changes; always use the current `dist/*.sha256` file, not this snapshot, for distribution.

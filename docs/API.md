@@ -116,6 +116,8 @@ The callback is a browser navigation, so it does not carry the CSRF header. It i
 | POST | `/campaigns/{id}/duplicate` | copy |
 | DELETE | `/campaigns/{id}` | archive |
 | GET | `/campaigns/{id}/ai-drafts` | list AI drafts awaiting review |
+| POST | `/campaigns/{id}/ai-drafts/approve-all` | approve all pending drafts |
+| POST | `/campaigns/{id}/ai-drafts/reject-all` | reject all pending drafts |
 | POST | `/campaigns/{id}/ai-drafts/{draftID}/approve` | approve draft and resume contact |
 | POST | `/campaigns/{id}/ai-drafts/{draftID}/reject` | reject draft and stop contact |
 | GET | `/outbound` | queue/admin list |

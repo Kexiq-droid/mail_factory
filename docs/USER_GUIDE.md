@@ -89,7 +89,7 @@ Controls: start, pause, resume, cancel, duplicate, archive. Pausing preserves pe
 
 ### AI draft node
 
-Add an **ИИ-черновик** node before a send node, select a prompt, and switch the send node to **Использовать согласованный ИИ-черновик**. The engine generates a draft for each contact and pauses the contact for approval. Open the campaign, review the subject/body in **ИИ-черновики**, then approve or reject. Only an approved draft is queued. There is no auto-approval; generated text can be wrong and must be reviewed.
+Add an **ИИ-черновик** node before a send node, select a prompt, and switch the send node to **Использовать согласованный ИИ-черновик**. The engine generates a draft for each contact and pauses the contact for approval. Open the campaign, review the subject/body in **ИИ-черновики**, then approve or reject individually or use **Согласовать все**. Only an approved draft is queued. There is no auto-approval; generated text can be wrong and must be reviewed.
 
 ### A/B testing
 

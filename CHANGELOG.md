@@ -24,7 +24,7 @@ All notable changes to this local build.
 - React Flow workflow editor with acyclic validation.
 - Deliverability DNS checks and explainable Account Health Score.
 - AI provider manager, prompt library, knowledge base, encrypted keys, usage/cost.
-- AI campaign draft node with mandatory per-contact approval and approved-draft send.
+- AI campaign draft node with mandatory per-contact approval, batch approve/reject and approved-draft send.
 - Token-based public unsubscribe page, global suppression and List-Unsubscribe headers.
 - Optional opt-in open pixel/click tracking with bot flag, analytics totals, per-campaign opens/clicks and public endpoint rate limiting.
 - Dashboard, analytics, CSV/XLSX export.
