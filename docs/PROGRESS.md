@@ -108,10 +108,9 @@ See `docs/KNOWN_ISSUES.md`. Gmail OAuth is implemented and mock-tested but not l
 
 ## Next concrete action
 
-1. Run `go test ./...`, `go vet ./...`, frontend lint/tests and `scripts/run-e2e.ps1` again after the final doc/build changes.
-2. Rebuild `dist/`.
-3. Perform user-approved live Google OAuth verification and test token refresh/revocation (P0).
-4. Decide on Gmail API minimal-scope adapter vs IMAP XOAUTH2 for public distribution (P0).
-5. Run user-approved live SMTP/IMAP smoke tests (P0); local TLS integration tests exist.
-6. Run 10k import/100k event performance test and record numbers (P0).
-7. Execute macOS build on a Mac runner; sign/notarize if credentials are available.
+1. Perform user-approved live Google OAuth verification and test token refresh/revocation (P0).
+2. Decide on Gmail API minimal-scope adapter vs IMAP XOAUTH2 for public distribution (P0).
+3. Run user-approved live SMTP/IMAP smoke tests (P0); local TLS integration tests exist.
+4. Run 10k import/100k event performance test and record numbers (P0).
+5. Execute macOS build on a Mac runner; sign/notarize if credentials are available.
+6. Implement outbound attachments, A/B testing, AI campaign execution and the public unsubscribe mechanism.
