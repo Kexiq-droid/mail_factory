@@ -90,9 +90,9 @@ export function AnalyticsPage() {
           <Card className="overflow-hidden">
             <CardHeader><CardTitle>Кампании</CardTitle><Badge variant="outline">{data.campaigns.length}</Badge></CardHeader>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[860px]">
+              <table className="w-full min-w-[980px]">
                 <thead><tr className="border-b border-line bg-elevated/50 text-left text-[9px] font-bold uppercase tracking-wide text-faint">
-                  {['Кампания', 'Получатели', 'Отправлено', 'Ответы', 'Положительные', 'Отписки', 'Возвраты', 'Конверсия', 'Ср. ответ'].map((header) => <th key={header} className="px-3 py-2">{header}</th>)}
+                  {['Кампания', 'Получатели', 'Отправлено', 'Открытия', 'Клики', 'Ответы', 'Положительные', 'Отписки', 'Возвраты', 'Конверсия', 'Ср. ответ'].map((header) => <th key={header} className="px-3 py-2">{header}</th>)}
                 </tr></thead>
                 <tbody>
                   {data.campaigns.map((campaign) => (
@@ -100,6 +100,8 @@ export function AnalyticsPage() {
                       <td className="max-w-[220px] truncate px-3 py-2 text-[11px] font-medium">{campaign.name}</td>
                       <td className="numeric px-3 py-2 text-[11px]">{num(campaign.recipients)}</td>
                       <td className="numeric px-3 py-2 text-[11px]">{num(campaign.sent)}</td>
+                      <td className="numeric px-3 py-2 text-[11px] text-info">{num(campaign.opens)}</td>
+                      <td className="numeric px-3 py-2 text-[11px] text-info">{num(campaign.clicks)}</td>
                       <td className="numeric px-3 py-2 text-[11px]">{num(campaign.replies)}</td>
                       <td className="numeric px-3 py-2 text-[11px] text-success">{num(campaign.positive)}</td>
                       <td className="numeric px-3 py-2 text-[11px] text-warning">{num(campaign.unsubscribes)}</td>

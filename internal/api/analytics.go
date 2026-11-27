@@ -18,6 +18,8 @@ type campaignAnalytics struct {
 	Positive         int     `json:"positive"`
 	Unsubscribes     int     `json:"unsubscribes"`
 	Bounced          int     `json:"bounced"`
+	Opens            int     `json:"opens"`
+	Clicks           int     `json:"clicks"`
 	ReplyRate        float64 `json:"reply_rate"`
 	AvgResponseHours float64 `json:"avg_response_hours"`
 }
@@ -84,14 +86,16 @@ func (s *Server) analytics(ctxOrg context.Context, r *http.Request) (*analyticsD
 		(SELECT COUNT(DISTINCT i.contact_id) FROM inbound_messages i WHERE i.campaign_id=c.id AND i.is_auto_reply=0 AND i.is_bounce=0 AND i.received_at>=? AND i.received_at<?),
 		(SELECT COUNT(DISTINCT i.contact_id) FROM inbound_messages i JOIN reply_classifications rc ON rc.inbound_message_id=i.id WHERE i.campaign_id=c.id AND rc.category IN ('interested','question','request_for_proposal','need_more_information','meeting_request') AND i.received_at>=? AND i.received_at<?),
 		(SELECT COUNT(DISTINCT i.contact_id) FROM inbound_messages i JOIN reply_classifications rc ON rc.inbound_message_id=i.id WHERE i.campaign_id=c.id AND rc.category IN ('unsubscribe','complaint') AND i.received_at>=? AND i.received_at<?),
-		(SELECT COUNT(*) FROM outbound_messages o WHERE o.campaign_id=c.id AND o.status='bounced' AND o.updated_at>=? AND o.updated_at<?)
-		FROM campaigns c WHERE c.status <> 'archived' ORDER BY c.id DESC`, fromS, toS, fromS, toS, fromS, toS, fromS, toS, fromS, toS)
+		(SELECT COUNT(*) FROM outbound_messages o WHERE o.campaign_id=c.id AND o.status='bounced' AND o.updated_at>=? AND o.updated_at<?),
+		(SELECT COUNT(*) FROM tracking_events te JOIN outbound_messages o ON o.id=te.message_id WHERE o.campaign_id=c.id AND te.event_type='open' AND te.created_at>=? AND te.created_at<?),
+		(SELECT COUNT(*) FROM tracking_events te JOIN outbound_messages o ON o.id=te.message_id WHERE o.campaign_id=c.id AND te.event_type='click' AND te.created_at>=? AND te.created_at<?)
+		FROM campaigns c WHERE c.status <> 'archived' ORDER BY c.id DESC`, fromS, toS, fromS, toS, fromS, toS, fromS, toS, fromS, toS, fromS, toS, fromS, toS)
 	if err != nil {
 		return nil, err
 	}
 	for rows.Next() {
 		var c campaignAnalytics
-		if err := rows.Scan(&c.ID, &c.Name, &c.Recipients, &c.Sent, &c.Replies, &c.Positive, &c.Unsubscribes, &c.Bounced); err != nil {
+		if err := rows.Scan(&c.ID, &c.Name, &c.Recipients, &c.Sent, &c.Replies, &c.Positive, &c.Unsubscribes, &c.Bounced, &c.Opens, &c.Clicks); err != nil {
 			rows.Close()
 			return nil, err
 		}

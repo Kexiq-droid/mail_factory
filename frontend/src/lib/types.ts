@@ -613,6 +613,8 @@ export interface AnalyticsData {  period: string
     positive: number
     unsubscribes: number
     bounced: number
+    opens: number
+    clicks: number
     reply_rate: number
     avg_response_hours: number
   }[]

@@ -9,6 +9,7 @@ import (
 	"html"
 	"io"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/url"
 	"runtime"
@@ -48,6 +49,7 @@ type Dependencies struct {
 	AI          *ai.Service
 	Backups     *backup.Service
 	Notify      *notify.Service
+	Limiter     *security.RateLimiter
 	OnShutdown  func()
 	OnHeartbeat func()
 }
@@ -65,6 +67,9 @@ func New(deps Dependencies) (*Server, error) {
 		return nil, fmt.Errorf("open embedded web assets: %w", err)
 	}
 	s := &Server{deps: deps, start: time.Now()}
+	if s.deps.Limiter == nil {
+		s.deps.Limiter = security.NewRateLimiter(120, time.Minute)
+	}
 	s.webFS = http.FileServer(http.FS(fsys))
 	return s, nil
 }
@@ -252,6 +257,16 @@ func (s *Server) middleware(next http.Handler) http.Handler {
 			return
 		}
 		publicUnsubscribe := strings.HasPrefix(r.URL.Path, "/u/") || strings.HasPrefix(r.URL.Path, "/t/")
+		if publicUnsubscribe && s.deps.Limiter != nil {
+			key := r.RemoteAddr
+			if host, _, err := net.SplitHostPort(r.RemoteAddr); err == nil {
+				key = host
+			}
+			if !s.deps.Limiter.Allow(key) {
+				http.Error(w, "rate limited", http.StatusTooManyRequests)
+				return
+			}
+		}
 		if !publicUnsubscribe && !security.ValidateHost(r, s.deps.Host) {
 			http.Error(w, "invalid host", http.StatusForbidden)
 			return
