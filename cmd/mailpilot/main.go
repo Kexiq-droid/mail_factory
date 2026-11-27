@@ -104,6 +104,7 @@ func run(cfg config.Config) error {
 	sendEngine := engine.New(st, hub)
 	mailSvc := mailservice.New(st, dirs, hub)
 	aiService := ai.New(st)
+	sendEngine.AI = aiService
 	backupSvc := backup.New(db, dirs, st)
 	notifySvc := notify.New(st)
 

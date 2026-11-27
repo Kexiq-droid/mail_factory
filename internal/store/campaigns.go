@@ -361,7 +361,7 @@ func (s *Store) StartCampaign(ctx context.Context, id int64) (*Campaign, error) 
 	}
 	// Freeze the template version for every send node.
 	for _, node := range workflow.Nodes {
-		if node.Type != "send_email" && node.Type != "ai_generate" {
+		if node.Type != "send_email" {
 			continue
 		}
 		templateID := c.TemplateID
@@ -369,8 +369,12 @@ func (s *Store) StartCampaign(ctx context.Context, id int64) (*Campaign, error) 
 			TemplateID   *int64 `json:"template_id"`
 			ABTemplateID *int64 `json:"ab_template_id"`
 			ABSplit      int    `json:"ab_split"`
+			UseAIDraft   bool   `json:"use_ai_draft"`
 		}
 		_ = json.Unmarshal([]byte(node.ConfigJSON), &config)
+		if config.UseAIDraft {
+			continue
+		}
 		if config.TemplateID != nil {
 			templateID = config.TemplateID
 		}

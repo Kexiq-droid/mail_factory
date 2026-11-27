@@ -212,6 +212,10 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/templates/{id}/duplicate", s.authed(s.handleDuplicateTemplate))
 	mux.HandleFunc("GET /api/templates/{id}/versions", s.authed(s.handleTemplateVersions))
 	mux.HandleFunc("POST /api/templates/{id}/preview", s.authed(s.handlePreviewTemplate))
+	mux.HandleFunc("GET /api/campaigns/{id}/ai-drafts", s.authed(s.handleCampaignAIDrafts))
+	mux.HandleFunc("POST /api/campaigns/{id}/ai-drafts/{draftID}/approve", s.authed(s.handleApproveAIDraft))
+	mux.HandleFunc("POST /api/campaigns/{id}/ai-drafts/{draftID}/reject", s.authed(s.handleRejectAIDraft))
+
 	mux.HandleFunc("GET /api/attachments/library", s.authed(s.handleAttachmentLibrary))
 	mux.HandleFunc("GET /api/templates/{id}/attachments", s.authed(s.handleTemplateAttachments))
 	mux.HandleFunc("POST /api/templates/{id}/attachments", s.authed(s.handleUploadTemplateAttachment))

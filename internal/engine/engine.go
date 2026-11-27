@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"html"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -16,6 +17,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/mailpilot-app/mailpilot/internal/ai"
 	"github.com/mailpilot-app/mailpilot/internal/mailer"
 	"github.com/mailpilot-app/mailpilot/internal/store"
 )
@@ -35,6 +37,11 @@ type Engine struct {
 	mu        sync.Mutex
 	lastError string
 	SendFunc  func(context.Context, mailer.Account, mailer.Message) mailer.Result
+	AI        AIGenerator
+}
+
+type AIGenerator interface {
+	Generate(context.Context, ai.GenerateRequest) (*ai.GenerateResult, error)
 }
 
 func New(st *store.Store, publisher Publisher) *Engine {
@@ -277,14 +284,93 @@ func (e *Engine) advanceContact(ctx context.Context, item store.DueCampaignConta
 		_ = e.store.SetCampaignContactState(ctx, item.CampaignID, item.ContactID, "manual_review", node.Key, "", "", "")
 		e.notify(ctx, "manual_review", "Требуется ручное согласование", "Сценарий остановлен на шаге согласования.", "campaign", item.CampaignID)
 	case "ai_generate":
-		_ = e.store.SetCampaignContactState(ctx, item.CampaignID, item.ContactID, "manual_review", node.Key, "", "", "")
-		e.notify(ctx, "ai_generation", "Требуется ИИ-генерация", "Шаг AI ожидает настройки провайдера и ручного согласования.", "campaign", item.CampaignID)
+		e.executeAIGenerate(ctx, item, snap, node)
 	case "end":
 		_ = e.store.SetCampaignContactState(ctx, item.CampaignID, item.ContactID, "completed", node.Key, "", "", "")
 		e.checkCampaignComplete(ctx, item.CampaignID)
 	default:
 		_ = e.store.SetCampaignContactState(ctx, item.CampaignID, item.ContactID, "failed", node.Key, "", "", "")
 	}
+}
+
+func splitAIDraft(text string) (subject, body, bodyHTML string) {
+	text = strings.TrimSpace(text)
+	if text == "" {
+		return "Письмо", "", "<p></p>"
+	}
+	lines := strings.Split(text, "\n")
+	subject = strings.TrimSpace(lines[0])
+	body = strings.TrimSpace(strings.Join(lines[1:], "\n"))
+	lower := strings.ToLower(subject)
+	for _, prefix := range []string{"subject:", "тема:", "тема письма:"} {
+		if strings.HasPrefix(lower, prefix) {
+			subject = strings.TrimSpace(subject[len(prefix):])
+			break
+		}
+	}
+	if subject == "" {
+		subject = "Письмо"
+	}
+	if len([]rune(subject)) > 200 {
+		subject = string([]rune(subject)[:200])
+	}
+	if body == "" {
+		body = text
+	}
+	bodyHTML = "<p>" + strings.ReplaceAll(html.EscapeString(body), "\n", "<br>") + "</p>"
+	return subject, body, bodyHTML
+}
+
+func (e *Engine) executeAIGenerate(ctx context.Context, item store.DueCampaignContact, snap *store.CampaignSnapshot, node store.WorkflowNode) {
+	var config struct {
+		PromptID     int64   `json:"prompt_id"`
+		KnowledgeIDs []int64 `json:"knowledge_ids"`
+	}
+	_ = json.Unmarshal([]byte(node.ConfigJSON), &config)
+	if existing, err := e.store.AIDraftFor(ctx, item.CampaignID, item.ContactID, node.Key); err == nil {
+		switch existing.Status {
+		case "approved":
+			e.moveNext(ctx, item, snap, node, "")
+			return
+		case "rejected", "used":
+			_ = e.store.SetCampaignContactState(ctx, item.CampaignID, item.ContactID, "stopped", node.Key, "", "", "")
+			return
+		default:
+			_ = e.store.SetCampaignContactState(ctx, item.CampaignID, item.ContactID, "manual_review", node.Key, "", "", "")
+			return
+		}
+	}
+	if config.PromptID == 0 || e.AI == nil {
+		_ = e.store.SetCampaignContactState(ctx, item.CampaignID, item.ContactID, "manual_review", node.Key, "", "", "")
+		e.notify(ctx, "ai_generation", "ИИ-узел не настроен", "Укажите prompt_id в узле и подключите AI-провайдера.", "campaign", item.CampaignID)
+		return
+	}
+	contact, err := e.store.Contact(ctx, item.ContactID)
+	if err != nil {
+		_ = e.store.SetCampaignContactState(ctx, item.CampaignID, item.ContactID, "failed", node.Key, "", "", "")
+		return
+	}
+	result, err := e.AI.Generate(ctx, ai.GenerateRequest{
+		PromptID: config.PromptID, ContactID: &item.ContactID, CampaignID: &item.CampaignID,
+		KnowledgeIDs: config.KnowledgeIDs, Variables: map[string]string{"campaign": fmt.Sprint(item.CampaignID), "contact": contact.Email},
+	})
+	if err != nil {
+		_ = e.store.SetCampaignContactState(ctx, item.CampaignID, item.ContactID, "failed", node.Key, "", "", "")
+		e.notify(ctx, "ai_failed", "ИИ не смог подготовить черновик", err.Error(), "campaign", item.CampaignID)
+		return
+	}
+	subject, body, bodyHTML := splitAIDraft(result.Text)
+	draft, err := e.store.SaveAIDraft(ctx, store.AIDraft{
+		CampaignID: item.CampaignID, ContactID: item.ContactID, NodeKey: node.Key,
+		Subject: subject, BodyText: body, BodyHTML: bodyHTML, Provider: result.Provider,
+		Model: result.Model, GenerationID: result.GenerationID,
+	})
+	if err != nil {
+		_ = e.store.SetCampaignContactState(ctx, item.CampaignID, item.ContactID, "failed", node.Key, "", "", "")
+		return
+	}
+	_ = e.store.SetCampaignContactState(ctx, item.CampaignID, item.ContactID, "manual_review", node.Key, "", "", "")
+	e.notify(ctx, "ai_generation", "ИИ-черновик готов к согласованию", fmt.Sprintf("Черновик #%d: %s", draft.ID, subject), "campaign", item.CampaignID)
 }
 
 func (e *Engine) executeWait(ctx context.Context, item store.DueCampaignContact, snap *store.CampaignSnapshot, node store.WorkflowNode) {
@@ -341,6 +427,14 @@ func (e *Engine) executeSend(ctx context.Context, item store.DueCampaignContact,
 	}
 	if contact.IsSuppressed {
 		_ = e.store.SetCampaignContactState(ctx, item.CampaignID, item.ContactID, "stopped", node.Key, "", "", "")
+		return
+	}
+	var sendCfg struct {
+		UseAIDraft bool `json:"use_ai_draft"`
+	}
+	_ = json.Unmarshal([]byte(node.ConfigJSON), &sendCfg)
+	if sendCfg.UseAIDraft {
+		e.sendAIDraft(ctx, item, node, campaign, contact)
 		return
 	}
 	versionID := snap.TemplateVersions[node.Key]
@@ -522,6 +616,38 @@ func loadQueuedAttachments(dataDir, raw string) ([]mailer.Attachment, error) {
 		out = append(out, mailer.Attachment{Filename: ref.Filename, ContentType: ref.ContentType, Data: data})
 	}
 	return out, nil
+}
+
+func (e *Engine) sendAIDraft(ctx context.Context, item store.DueCampaignContact, node store.WorkflowNode, campaign *store.Campaign, contact *store.Contact) {
+	draft, err := e.store.LatestApprovedAIDraft(ctx, item.CampaignID, item.ContactID)
+	if err != nil || draft.Status != "approved" {
+		_ = e.store.SetCampaignContactState(ctx, item.CampaignID, item.ContactID, "manual_review", node.Key, "", "", "")
+		e.notify(ctx, "ai_review", "ИИ-черновик не согласован", "Откройте кампанию и согласуйте черновик перед отправкой.", "campaign", item.CampaignID)
+		return
+	}
+	account, err := e.chooseAccount(ctx, item.CampaignID)
+	if err != nil {
+		_ = e.store.SetCampaignContactState(ctx, item.CampaignID, item.ContactID, "failed", node.Key, "", "", "")
+		e.notify(ctx, "account_missing", "Нет доступного аккаунта", err.Error(), "campaign", item.CampaignID)
+		return
+	}
+	bodyText := draft.BodyText
+	bodyHTML := draft.BodyHTML
+	if bodyHTML == "" {
+		bodyHTML = "<p>" + strings.ReplaceAll(html.EscapeString(bodyText), "\n", "<br>") + "</p>"
+	}
+	idempotency := fmt.Sprintf("campaign:%d:contact:%d:node:%s:v%d", item.CampaignID, item.ContactID, node.Key, campaign.CurrentVersion)
+	msgID, _, err := e.store.EnqueueOutbound(ctx, store.EnqueueMessage{
+		IdempotencyKey: idempotency, CampaignID: &item.CampaignID, ContactID: &item.ContactID,
+		AccountID: account.ID, Kind: "campaign", ToEmail: contact.Email, FromEmail: account.Email,
+		Subject: draft.Subject, BodyHTML: bodyHTML, BodyText: bodyText, ScheduledAt: store.NowUTC(),
+	})
+	if err != nil {
+		e.setError(err)
+		return
+	}
+	_ = e.store.MarkAIDraftUsed(ctx, draft.ID)
+	_ = e.store.SetCampaignContactState(ctx, item.CampaignID, item.ContactID, "waiting_send", node.Key, "", "", strconv.FormatInt(msgID, 10))
 }
 
 func (e *Engine) executeCondition(ctx context.Context, item store.DueCampaignContact, snap *store.CampaignSnapshot, node store.WorkflowNode) {
