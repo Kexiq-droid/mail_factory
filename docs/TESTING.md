@@ -130,6 +130,10 @@ With `MAILPILOT_SOAK=1` the same test runs 30 analytics queries: 22.4s, heap 1.6
 - Playwright creates a synthetic contact with a timestamped address.
 - The test data directory is removed on each E2E run and is outside the user's real data directory.
 
+## Standalone artifact smoke
+
+`scripts/smoke-release.ps1` extracts the portable ZIP, starts the embedded exe with `--demo`, verifies `/api/health`, demo seeding and migrations, and cleans up.
+
 ## Release gate
 
 Do not claim `RELEASE_READY` until:

@@ -92,6 +92,7 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 | Windows GUI build with icon/manifest | pass |
 | Windows portable zip | pass (`dist/MailPilot-0.1.0-dev-windows-x64-portable.zip`) |
 | Production exe smoke | started from `dist`, `/api/health` returned `status=ok`, version `0.1.0-dev` |
+| Standalone ZIP smoke | pass: extracted, `status=ok`, demo seed ready, migrations applied |
 | Backup sanitization test | pass |
 | Local TLS SMTP send test | pass |
 | Google OAuth mock flow | pass (PKCE/state, exchange, refresh, callback, account creation) |
