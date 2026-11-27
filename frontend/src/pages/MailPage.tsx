@@ -15,10 +15,12 @@ import {
   Send,
   Star,
   Trash2,
+  Upload,
+  X,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { get, post, qs } from '@/lib/api'
-import type { AttachmentLibraryItem, EmailAccount, InboxSummary, MailMessage, OutboundItem } from '@/lib/types'
+import { api, del, get, post, qs } from '@/lib/api'
+import type { AttachmentLibraryItem, ComposeAttachment, EmailAccount, InboxSummary, MailMessage, OutboundItem } from '@/lib/types'
 import { cn } from '@/lib/cn'
 import { categoryLabels, formatDateTime, humanSize, relativeTime } from '@/lib/format'
 import { useApp } from '@/app/AppProvider'
@@ -282,9 +284,10 @@ function MessageView({
 }) {
   const [replyText, setReplyText] = React.useState('')
   const [replyAttachmentIDs, setReplyAttachmentIDs] = React.useState<number[]>([])
+  const [replyUploads, setReplyUploads] = React.useState<ComposeAttachment[]>([])
   const [sending, setSending] = React.useState(false)
   const [classifyOpen, setClassifyOpen] = React.useState(false)
-  React.useEffect(() => { setReplyText(''); setReplyAttachmentIDs([]) }, [message?.id])
+  React.useEffect(() => { setReplyText(''); setReplyAttachmentIDs([]); setReplyUploads([]) }, [message?.id])
 
   if (loading || !message) {
     return <div className="space-y-3 p-5"><Skeleton className="h-6 w-2/3" /><Skeleton className="h-4 w-1/2" /><Skeleton className="h-48" /></div>
@@ -314,6 +317,7 @@ function MessageView({
         body_text: replyText,
         body_html: `<p>${escapeHTML(replyText).replace(/\n/g, '<br>')}</p>`,
         attachment_ids: replyAttachmentIDs,
+        upload_ids: replyUploads.map((item) => item.id),
       })
       toast.success('Ответ отправлен')
       setReplyText('')
@@ -385,6 +389,7 @@ function MessageView({
         <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold"><MessageSquareReply className="h-3.5 w-3.5 text-faint" /> Ответить</div>
         <Textarea value={replyText} onChange={(event) => setReplyText(event.target.value)} rows={3} placeholder="Текст ответа. Будет отправлен с исходного аккаунта в той же переписке." />
         <AttachmentPicker items={library} selected={replyAttachmentIDs} onChange={setReplyAttachmentIDs} />
+        <UploadAttachmentPicker items={replyUploads} onChange={setReplyUploads} />
         <div className="mt-2 flex items-center justify-between">
           <span className="text-[9.5px] text-faint">Ответ не отправляется автоматически без вашего действия.</span>
           <Button size="sm" variant="primary" loading={sending} onClick={() => void reply()}><Send className="h-3 w-3" /> Отправить</Button>
@@ -436,6 +441,7 @@ function ComposeDialog({ open, onClose, accounts, library, onSent }: { open: boo
   const [subject, setSubject] = React.useState('')
   const [text, setText] = React.useState('')
   const [attachmentIDs, setAttachmentIDs] = React.useState<number[]>([])
+  const [uploads, setUploads] = React.useState<ComposeAttachment[]>([])
   const [sending, setSending] = React.useState(false)
   React.useEffect(() => {
     if (!accountID && accounts[0]) setAccountID(String(accounts[0].id))
@@ -457,6 +463,7 @@ function ComposeDialog({ open, onClose, accounts, library, onSent }: { open: boo
           <Field label="Тема"><Input value={subject} onChange={(event) => setSubject(event.target.value)} /></Field>
           <Field label="Текст"><Textarea value={text} onChange={(event) => setText(event.target.value)} rows={6} /></Field>
           <AttachmentPicker items={library} selected={attachmentIDs} onChange={setAttachmentIDs} />
+          <UploadAttachmentPicker items={uploads} onChange={setUploads} />
         </DialogBody>
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>Отмена</Button>
@@ -464,9 +471,9 @@ function ComposeDialog({ open, onClose, accounts, library, onSent }: { open: boo
             if (!accountID || !to.trim()) { toast.error('Укажите аккаунт и получателя'); return }
             setSending(true)
             try {
-              await post('/api/mail/compose', { account_id: Number(accountID), to, subject, text, body_text: text, body_html: `<p>${escapeHTML(text).replace(/\n/g, '<br>')}</p>`, attachment_ids: attachmentIDs })
+              await post('/api/mail/compose', { account_id: Number(accountID), to, subject, text, body_text: text, body_html: `<p>${escapeHTML(text).replace(/\n/g, '<br>')}</p>`, attachment_ids: attachmentIDs, upload_ids: uploads.map((item) => item.id) })
               toast.success('Письмо отправлено')
-              setTo(''); setSubject(''); setText(''); setAttachmentIDs([])
+              setTo(''); setSubject(''); setText(''); setAttachmentIDs([]); setUploads([])
               onSent()
             } catch (error) {
               toast.error(error instanceof Error ? error.message : 'Не удалось отправить')
@@ -478,6 +485,61 @@ function ComposeDialog({ open, onClose, accounts, library, onSent }: { open: boo
   )
 }
 
+
+function UploadAttachmentPicker({ items, onChange }: { items: ComposeAttachment[]; onChange: (items: ComposeAttachment[]) => void }) {
+  const inputRef = React.useRef<HTMLInputElement>(null)
+  const [uploading, setUploading] = React.useState(false)
+  const upload = async (file: File) => {
+    if (file.size > 25 << 20) {
+      toast.error('Файл больше 25 МБ')
+      return
+    }
+    setUploading(true)
+    try {
+      const form = new FormData()
+      form.append('file', file)
+      const created = await api<ComposeAttachment>('/api/mail/attachments', { method: 'POST', body: form })
+      onChange([...items, created])
+      toast.success('Файл прикреплён')
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Не удалось прикрепить файл')
+    } finally {
+      setUploading(false)
+      if (inputRef.current) inputRef.current.value = ''
+    }
+  }
+  const remove = async (item: ComposeAttachment) => {
+    try {
+      await del(`/api/mail/attachments/${item.id}`)
+      onChange(items.filter((current) => current.id !== item.id))
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Не удалось удалить файл')
+    }
+  }
+  return (
+    <div className="rounded-md border border-line bg-elevated/30 p-2">
+      <div className="mb-1.5 flex items-center justify-between">
+        <div className="flex items-center gap-1.5 text-[10px] font-semibold text-muted"><Paperclip className="h-3 w-3" /> Новые вложения</div>
+        <input ref={inputRef} type="file" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) void upload(file) }} />
+        <Button size="sm" variant="ghost" loading={uploading} onClick={() => inputRef.current?.click()}><Upload className="h-3 w-3" /> Файл</Button>
+      </div>
+      {items.length ? (
+        <div className="space-y-1">
+          {items.map((item) => (
+            <div key={item.id} className="flex items-center gap-2 rounded border border-line bg-surface px-2 py-1 text-[10px]">
+              <FileText className="h-3 w-3 text-faint" />
+              <span className="min-w-0 flex-1 truncate">{item.filename}</span>
+              <span className="text-[9px] text-faint">{humanSize(item.size)}</span>
+              <button type="button" onClick={() => void remove(item)} className="text-faint hover:text-danger" aria-label={`Удалить ${item.filename}`}><X className="h-3 w-3" /></button>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="text-[9.5px] text-faint">До 25 МБ; исполняемые файлы и макросы Office блокируются.</p>
+      )}
+    </div>
+  )
+}
 
 function AttachmentPicker({ items, selected, onChange }: { items: AttachmentLibraryItem[]; selected: number[]; onChange: (ids: number[]) => void }) {
   if (!items.length) return null

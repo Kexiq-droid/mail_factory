@@ -266,6 +266,15 @@ export interface TemplateAttachment {
   created_at: string
 }
 
+export interface ComposeAttachment {
+  id: ID
+  filename: string
+  content_type: string
+  size: number
+  sha256: string
+  created_at: string
+}
+
 export interface AttachmentLibraryItem {
   id: ID
   template_id: ID
