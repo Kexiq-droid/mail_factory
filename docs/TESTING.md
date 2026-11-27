@@ -44,7 +44,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.0-dev
 
 - Vitest: formatting, initials, date handling, class merge, spreadsheet-injection helper.
 - TypeScript strict: `tsc --noEmit`.
-- Playwright smoke: one-time launch, onboarding skip, dashboard, contact creation, command palette, theme switch, navigation across all sections, no browser errors.
+- Playwright smoke: one-time launch, onboarding skip, dashboard, contact creation, command palette, theme switch, Google OAuth dialog, navigation across all sections, no browser errors.
 - Playwright runs on Microsoft Edge with a freshly built executable and a temporary data directory.
 
 ### Actual results in this environment

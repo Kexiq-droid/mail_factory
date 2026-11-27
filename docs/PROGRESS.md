@@ -95,8 +95,8 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 Final Windows artifacts at verification time:
 
 ```
-portable zip : 3362d688848c1203bcf342940e77d6b8aaa57be04b2b5398dcaff0b42402438b
-MailPilot.exe: 1d6aad9830b7c6670a7e3bcfc006c8fc83e684fa1e376905f2f4e3da22323a69
+portable zip : 6eeb0402ded378657b575d4257d3f36f01cb36a624d1f9934f1e8a71f8afcc2e
+MailPilot.exe: b5582b1aca7062f9c05efec7ccbddc6606b4557fa9736aa7a410d02528a0d8c9
 ```
 
 Hashes change whenever the frontend bundle or Go code changes; always use the current `dist/*.sha256` file, not this snapshot, for distribution.
