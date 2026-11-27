@@ -9,7 +9,7 @@ This file is deliberately blunt. Items are not hidden behind “future enhanceme
 3. **Analytics-query and long-running memory proof is incomplete.** A 10k import is 2.96s, and 100k messages + 100k events insert in 3.37s with counts in 136ms. Analytics-query latency and long-running memory were not profiled.
 4. **macOS build untested.** Scripts and CI config exist; no macOS host was available. Signing/notarization not performed.
 5. **Windows build is unsigned.** SmartScreen warning is expected.
-6. **Outbound attachments are implemented for campaign templates only.** Compose/reply attachment picking is still pending, and uploads are not antivirus-scanned.
+6. **Compose/reply attachments come from the template library only.** Arbitrary attach-at-send upload is not implemented, and files are not antivirus-scanned.
 7. **AI campaign node is a manual-review placeholder.** It does not auto-generate/send inside a running campaign.
 8. **Public unsubscribe link service is absent.** Campaigns legally requiring a working unsubscribe URL must not be launched. Opt-out by reply is supported.
 9. **Tracking module is absent.** No open/click data is fabricated; schema only.

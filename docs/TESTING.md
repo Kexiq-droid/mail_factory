@@ -41,7 +41,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.0-dev
 | A/B split | `internal/engine/variant_test.go` | deterministic variant, 50/50 bounds, split clamping |
 | Load import | `internal/importer/load_test.go` | opt-in 10k contacts / 500 companies; parse/import/list/FTS timings |
 | Load events | `internal/store/load_events_test.go` | opt-in 100k outbound messages + 100k delivery events; insert/count timings |
-| Template attachments | `internal/api/server_test.go`, `internal/store/attachments_test.go`, `internal/engine/engine_test.go` | upload/list/delete, blocked executable, version snapshot, MIME delivery through fake sender |
+| Template attachments | `internal/api/server_test.go`, `internal/store/attachments_test.go`, `internal/engine/engine_test.go` | upload/list/delete, blocked executable, version snapshot, MIME delivery through fake sender; compose/reply uses the library |
 | Mail parsing | `internal/mailservice/service_test.go` | MIME text/attachment, sanitization, unsubscribe class, not-interested class |
 
 ### Frontend

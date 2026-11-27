@@ -44,7 +44,7 @@ Status legend: ✅ done and verified, 🟡 implemented but not fully verified, �
 - ✅ Three-pane mailbox, reply/compose, read/archive/delete.
 - 🟡 IMAP sync against a real TLS server (not executed).
 - 🟡 Live Google verification and Gmail API/minimal-scope adapter.
-- 🟡 Compose/reply attachment picker; ✅ campaign template attachments. Folder flags/IDLE pending.
+- ✅ Campaign template attachments and compose/reply selection from the template library. Folder flags/IDLE pending.
 - ⬜ macOS Keychain.
 
 ## Phase 4 — Campaign engine

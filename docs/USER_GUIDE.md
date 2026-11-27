@@ -102,6 +102,7 @@ In a **send email** node choose **Шаблон A**, a different **A/B шабло
 - External images are blocked by default.
 - Read, archive, delete (soft), classify, and reply from the message view.
 - Replies are explicit: nothing is sent automatically.
+- In reply/compose, select files from the template attachment library. This avoids arbitrary file uploads outside the reviewed template library; limits are 25 MB per file/40 MB total.
 - Incoming human replies stop the corresponding campaign sequence.
 - Unsubscribe/not-spam language creates a suppression.
 

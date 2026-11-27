@@ -9,7 +9,7 @@ Priority ordering is by user safety and release readiness, not by UI polish.
 3. **Analytics-query latency and long-running memory test** on the 100k dataset; raw 100k insert/count is 3.37s/136ms and 10k import is ~3s.
 4. **macOS build execution**, app bundle validation, signing/notarization on a Mac.
 5. **Windows Authenticode signing** and installer.
-6. **Compose/reply attachment picker** and optional antivirus/attachment-retention policy; campaign template attachments are implemented.
+6. **Arbitrary compose/reply uploads** and optional antivirus/attachment-retention policy; template-library picking is implemented.
 7. **A/B experiment guardrails** (minimum sample, automatic winner warning, per-campaign variant detail); basic deterministic A/B is implemented.
 8. **AI campaign node** integrated with generation/review, not just manual pause.
 9. **Public unsubscribe HTTPS service** or provider unsubscribe mechanism; do not launch campaigns legally requiring a link until then.

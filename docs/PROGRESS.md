@@ -44,7 +44,7 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 ### Campaigns
 
 - Templates with variable validation, defaults, versions, Tiptap editor and real-contact preview.
-- Per-version template attachments (25 MB/file, 40 MB/version, 10 files) with blocked executable types, version copy, API/UI and campaign delivery.
+- Per-version template attachments (25 MB/file, 40 MB/version, 10 files) with blocked executable types, version copy, API/UI, campaign delivery and compose/reply selection from the library.
 - Campaign CRUD, audience/account selection, start/pause/resume/cancel/duplicate/archive.
 - Campaign version snapshot and frozen template versions.
 - React Flow workflow builder with validation: one start, end required, no cycles, no unreachable/dead-end nodes.
@@ -100,8 +100,8 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 Final Windows artifacts at verification time:
 
 ```
-portable zip : 64ffeac076f8742e65e88cbbbd03214aebc03a9d919c5d78822def74a66f6508
-MailPilot.exe: 38e0c99d1b6b32cd87ca57963316fad05929b29a3df33dad631fc43dff0f0459
+portable zip : 04c254d16e3ae15896b5cc0849c18213842d114b5d5d10652eb9e4f3cd87d4ad
+MailPilot.exe: dad97caa50881ca7dc97c6ffe247a0bf1de004e90843827aba6c3431af27c316
 ```
 
 Hashes change whenever the frontend bundle or Go code changes; always use the current `dist/*.sha256` file, not this snapshot, for distribution.
@@ -109,7 +109,7 @@ Hashes change whenever the frontend bundle or Go code changes; always use the cu
 
 ## Current known limitations
 
-See `docs/KNOWN_ISSUES.md`. Gmail OAuth is implemented and mock-tested but not live-verified; Google app verification/Gmail API minimal scopes, live providers/IMAP, compose/reply attachments, AI campaign execution, public unsubscribe link, tracking, macOS signing, analytics-query latency and long-running memory proof remain.
+See `docs/KNOWN_ISSUES.md`. Gmail OAuth is implemented and mock-tested but not live-verified; Google app verification/Gmail API minimal scopes, live providers/IMAP, AI campaign execution, public unsubscribe link, tracking, macOS signing, analytics-query latency and long-running memory proof remain.
 
 ## Next concrete action
 
@@ -118,4 +118,4 @@ See `docs/KNOWN_ISSUES.md`. Gmail OAuth is implemented and mock-tested but not l
 3. Run user-approved live SMTP/IMAP smoke tests (P0); local TLS integration tests exist.
 4. Run analytics-query latency and long-running memory measurements on the 100k dataset (P0); raw insert/count is measured.
 5. Execute macOS build on a Mac runner; sign/notarize if credentials are available.
-6. Implement compose/reply attachments, AI campaign execution and the public unsubscribe mechanism.
+6. Implement AI campaign execution and the public unsubscribe mechanism.
