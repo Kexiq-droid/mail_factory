@@ -325,9 +325,10 @@ func (s *Server) handleMailAttachment(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleMailReply(w http.ResponseWriter, r *http.Request) {
 	var in struct {
-		MessageID int64  `json:"message_id"`
-		BodyHTML  string `json:"body_html"`
-		BodyText  string `json:"body_text"`
+		MessageID     int64   `json:"message_id"`
+		BodyHTML      string  `json:"body_html"`
+		BodyText      string  `json:"body_text"`
+		AttachmentIDs []int64 `json:"attachment_ids"`
 	}
 	if err := decodeJSON(r, &in); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid_json", err.Error())
@@ -363,6 +364,11 @@ func (s *Server) handleMailReply(w http.ResponseWriter, r *http.Request) {
 	if inboundMessageID != "" {
 		refs = append(refs, inboundMessageID)
 	}
+	attachments, attachmentsJSON, attErr := s.loadMailAttachments(r.Context(), in.AttachmentIDs)
+	if attErr != nil {
+		writeStoreError(w, attErr)
+		return
+	}
 	sender := mailer.Account{
 		Email: account.Email, DisplayName: account.DisplayName, Username: account.Username,
 		AuthType: account.AuthType, SMTPHost: account.SMTPHost, SMTPPort: account.SMTPPort,
@@ -376,13 +382,13 @@ func (s *Server) handleMailReply(w http.ResponseWriter, r *http.Request) {
 	result := sender.Send(r.Context(), mailer.Message{
 		From: account.Email, FromName: account.DisplayName, To: fromEmail, Subject: subject,
 		HTML: htmlBody, Text: text, MessageID: messageID, InReplyTo: inboundMessageID, References: refs,
+		Attachments: attachments,
 	})
 	if result.Err != nil {
 		writeError(w, http.StatusBadGateway, "smtp_error", result.Err.Error())
 		return
 	}
 	now := store.NowUTC()
-	attachmentsJSON, _ := json.Marshal([]string{})
 	refsOut, _ := json.Marshal(refs)
 	_, err = s.deps.Store.Exec(r.Context(), `INSERT INTO outbound_messages(idempotency_key,campaign_id,contact_id,account_id,thread_id,kind,
 		to_email,from_email,subject,body_html,body_text,attachments_json,headers_json,message_id,in_reply_to,references_json,
@@ -404,13 +410,14 @@ func (s *Server) handleMailReply(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleMailCompose(w http.ResponseWriter, r *http.Request) {
 	var in struct {
-		AccountID  int64  `json:"account_id"`
-		To         string `json:"to"`
-		Subject    string `json:"subject"`
-		BodyHTML   string `json:"body_html"`
-		BodyText   string `json:"body_text"`
-		ContactID  *int64 `json:"contact_id"`
-		CampaignID *int64 `json:"campaign_id"`
+		AccountID     int64   `json:"account_id"`
+		To            string  `json:"to"`
+		Subject       string  `json:"subject"`
+		BodyHTML      string  `json:"body_html"`
+		BodyText      string  `json:"body_text"`
+		ContactID     *int64  `json:"contact_id"`
+		CampaignID    *int64  `json:"campaign_id"`
+		AttachmentIDs []int64 `json:"attachment_ids"`
 	}
 	if err := decodeJSON(r, &in); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid_json", err.Error())
@@ -436,6 +443,11 @@ func (s *Server) handleMailCompose(w http.ResponseWriter, r *http.Request) {
 		text += "\n\n--\n" + account.Signature
 		htmlBody += "<p>--<br>" + strings.ReplaceAll(html.EscapeString(account.Signature), "\n", "<br>") + "</p>"
 	}
+	attachments, attachmentsJSON, attErr := s.loadMailAttachments(r.Context(), in.AttachmentIDs)
+	if attErr != nil {
+		writeStoreError(w, attErr)
+		return
+	}
 	sender := mailer.Account{
 		Email: account.Email, DisplayName: account.DisplayName, Username: account.Username,
 		AuthType: account.AuthType, SMTPHost: account.SMTPHost, SMTPPort: account.SMTPPort,
@@ -448,7 +460,7 @@ func (s *Server) handleMailCompose(w http.ResponseWriter, r *http.Request) {
 	}
 	result := sender.Send(r.Context(), mailer.Message{
 		From: account.Email, FromName: account.DisplayName, To: to, Subject: in.Subject,
-		HTML: htmlBody, Text: text, MessageID: messageID,
+		HTML: htmlBody, Text: text, MessageID: messageID, Attachments: attachments,
 	})
 	if result.Err != nil {
 		writeError(w, http.StatusBadGateway, "smtp_error", result.Err.Error())
@@ -457,9 +469,9 @@ func (s *Server) handleMailCompose(w http.ResponseWriter, r *http.Request) {
 	now := store.NowUTC()
 	_, err = s.deps.Store.Exec(r.Context(), `INSERT INTO outbound_messages(idempotency_key,campaign_id,contact_id,account_id,kind,
 		to_email,from_email,subject,body_html,body_text,attachments_json,headers_json,message_id,references_json,status,actual_at,scheduled_at,attempts)
-		VALUES(?,?,?,?,'transactional',?,?,?,?,?,'[]','{}',?,'[]','accepted',?,?,1)`,
+		VALUES(?,?,?,?,'transactional',?,?,?,?,?,?,'{}',?,'[]','accepted',?,?,1)`,
 		fmt.Sprintf("compose:%d", time.Now().UnixNano()), in.CampaignID, in.ContactID, in.AccountID, to, account.Email,
-		in.Subject, htmlBody, text, messageID, now, now)
+		in.Subject, htmlBody, text, attachmentsJSON, messageID, now, now)
 	if err != nil {
 		writeInternal(w, err)
 		return

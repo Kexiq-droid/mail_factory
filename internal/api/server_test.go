@@ -272,6 +272,15 @@ func TestLaunchAuthCSRFAndHostProtection(t *testing.T) {
 	if len(attachments) != 1 {
 		t.Fatalf("expected one attachment, got %+v", attachments)
 	}
+	resp = doJSON(t, client, base+"/api/attachments/library", http.MethodGet, nil, "")
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("attachment library status = %d", resp.StatusCode)
+	}
+	var library []store.AttachmentLibraryItem
+	decodeResponse(t, resp, &library)
+	if len(library) != 1 || library[0].TemplateName != "Attachment test" {
+		t.Fatalf("unexpected attachment library %+v", library)
+	}
 	resp = upload("payload.exe")
 	if resp.StatusCode != http.StatusUnprocessableEntity {
 		data, _ := io.ReadAll(resp.Body)

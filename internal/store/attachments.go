@@ -151,3 +151,36 @@ func copyTemplateAttachmentsTx(ctx context.Context, tx *sql.Tx, templateID, from
 		toVersionID, templateID, fromVersionID)
 	return err
 }
+
+type AttachmentLibraryItem struct {
+	ID                int64  `json:"id"`
+	TemplateID        int64  `json:"template_id"`
+	TemplateVersionID int64  `json:"template_version_id"`
+	TemplateName      string `json:"template_name"`
+	Filename          string `json:"filename"`
+	ContentType       string `json:"content_type"`
+	Size              int64  `json:"size"`
+	CreatedAt         string `json:"created_at"`
+}
+
+func (s *Store) AttachmentLibrary(ctx context.Context) ([]AttachmentLibraryItem, error) {
+	rows, err := s.DB.QueryContext(ctx, `SELECT a.id,a.template_id,a.template_version_id,t.name,a.filename,a.content_type,a.size,a.created_at
+		FROM template_attachments a
+		JOIN templates t ON t.id=a.template_id
+		JOIN template_versions v ON v.id=a.template_version_id AND v.version=t.current_version
+		ORDER BY t.name,a.filename`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := make([]AttachmentLibraryItem, 0)
+	for rows.Next() {
+		var item AttachmentLibraryItem
+		if err := rows.Scan(&item.ID, &item.TemplateID, &item.TemplateVersionID, &item.TemplateName,
+			&item.Filename, &item.ContentType, &item.Size, &item.CreatedAt); err != nil {
+			return nil, err
+		}
+		out = append(out, item)
+	}
+	return out, rows.Err()
+}

@@ -1,8 +1,10 @@
 package api
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -13,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/mailpilot-app/mailpilot/internal/mailer"
 	"github.com/mailpilot-app/mailpilot/internal/security"
 	"github.com/mailpilot-app/mailpilot/internal/store"
 )
@@ -281,4 +284,61 @@ func safeTemplateFilename(name string) string {
 		name = name[:180-len(ext)] + ext
 	}
 	return name
+}
+
+type mailAttachmentMeta struct {
+	Filename    string `json:"filename"`
+	ContentType string `json:"content_type"`
+	Size        int64  `json:"size"`
+}
+
+func (s *Server) handleAttachmentLibrary(w http.ResponseWriter, r *http.Request) {
+	items, err := s.deps.Store.AttachmentLibrary(r.Context())
+	if err != nil {
+		writeInternal(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, items)
+}
+
+func (s *Server) loadMailAttachments(ctx context.Context, ids []int64) ([]mailer.Attachment, string, error) {
+	if len(ids) > 10 {
+		return nil, "", fmt.Errorf("%w: не более 10 вложений", store.ErrInvalid)
+	}
+	seen := map[int64]bool{}
+	out := make([]mailer.Attachment, 0, len(ids))
+	meta := make([]mailAttachmentMeta, 0, len(ids))
+	var total int64
+	for _, id := range ids {
+		if id <= 0 || seen[id] {
+			continue
+		}
+		seen[id] = true
+		attachment, err := s.deps.Store.TemplateAttachmentByID(ctx, id)
+		if err != nil {
+			return nil, "", fmt.Errorf("%w: вложение %d не найдено", store.ErrInvalid, id)
+		}
+		if attachment.Size > maxTemplateAttachmentSize {
+			return nil, "", fmt.Errorf("%w: вложение больше 25 МБ", store.ErrInvalid)
+		}
+		abs, err := s.deps.Dirs.SafeJoin(s.deps.Dirs.Root, attachment.StoragePath)
+		if err != nil {
+			return nil, "", fmt.Errorf("%w: некорректный путь вложения", store.ErrInvalid)
+		}
+		data, err := os.ReadFile(abs)
+		if err != nil {
+			return nil, "", fmt.Errorf("%w: файл вложения недоступен", store.ErrInvalid)
+		}
+		total += int64(len(data))
+		if total > maxTemplateAttachmentsSize {
+			return nil, "", fmt.Errorf("%w: суммарный размер вложений больше 40 МБ", store.ErrInvalid)
+		}
+		out = append(out, mailer.Attachment{Filename: attachment.Filename, ContentType: attachment.ContentType, Data: data})
+		meta = append(meta, mailAttachmentMeta{Filename: attachment.Filename, ContentType: attachment.ContentType, Size: int64(len(data))})
+	}
+	raw, err := json.Marshal(meta)
+	if err != nil {
+		return nil, "", err
+	}
+	return out, string(raw), nil
 }
