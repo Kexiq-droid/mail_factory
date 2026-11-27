@@ -87,8 +87,10 @@ Sessions are in memory and expire after 12 hours of inactivity or when the proce
 | POST | `/mail/messages/{id}/delete` | soft delete |
 | POST | `/mail/messages/{id}/classify` | manual classification; can suppress |
 | GET | `/mail/attachments/{id}` | safe attachment download |
-| POST | `/mail/reply` | send reply in thread; optional `attachment_ids` from the template library |
-| POST | `/mail/compose` | send one-off email; optional `attachment_ids` from the template library |
+| POST | `/mail/attachments` | upload an ad-hoc compose/reply attachment (multipart `file`) |
+| DELETE | `/mail/attachments/{attachmentID}` | delete an unused ad-hoc upload |
+| POST | `/mail/reply` | send reply in thread; optional `attachment_ids` (library) and `upload_ids` |
+| POST | `/mail/compose` | send one-off email; optional `attachment_ids` (library) and `upload_ids` |
 
 ### Google OAuth
 

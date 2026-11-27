@@ -95,7 +95,7 @@ The working name is not part of the architecture. User-visible branding is isola
 
 - No cloud sync, licensing server, payments, multi-user mode or public API.
 - No external infrastructure may be deployed by the agent.
-- Outbound attachments are supported for campaign templates and compose/reply via the template attachment library.
+- Outbound attachments are supported for campaign templates and compose/reply via the template library or a direct ad-hoc upload.
 - Demo mode is isolated and seeded; no fake email provider support. Adapters that could not be tested are marked as unverified.
 - Optional open/click tracking is implemented with explicit opt-in, public HTTPS base URL, capability tokens and no fake data when disabled.
 - One-click unsubscribe uses 32-byte capability tokens and /u/{token}; it requires a user-provided HTTPS tunnel.
@@ -115,7 +115,7 @@ The working name is not part of the architecture. User-visible branding is isola
 | Safe allowed sending | Engine checks and local TLS SMTP test |
 | Inbound sync | Implemented; IMAP server integration not executed |
 | Templates/variables | Implemented and tested |
-| Template attachments | Implemented, version-frozen, API/engine tested; compose/reply can select library files |
+| Template attachments | Implemented, version-frozen, API/engine tested; compose/reply supports library and ad-hoc uploads |
 | A/B testing | Implemented for send nodes; deterministic split + variant analytics |
 | Campaigns/workflows | Implemented and engine-tested |
 | Queue survives shutdown | SQLite queue; restart recovery path implemented |

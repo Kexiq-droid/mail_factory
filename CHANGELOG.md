@@ -18,7 +18,8 @@ All notable changes to this local build.
 - IMAP sync, MIME parsing, inbound attachments, threading, reply detection, deterministic classification.
 - Three-pane mail client with reply/compose and manual classification.
 - Template editor with variables, versions, preview and missing-variable blocking.
-- Version-frozen template attachments with upload/list/delete UI, size/type limits, campaign MIME delivery and compose/reply selection from the template library.
+- Version-frozen template attachments with upload/list/delete UI, size/type limits, campaign MIME delivery and compose/reply library selection.
+- Ad-hoc compose/reply attachment upload with the same 25 MB/type limits and 24h cleanup.
 - Persistent campaign queue with idempotency, leases, limits, work windows and DeliveryUnknown handling.
 - A/B testing on send nodes with deterministic split, frozen template versions and variant analytics.
 - React Flow workflow editor with acyclic validation.

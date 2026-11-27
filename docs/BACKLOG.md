@@ -9,7 +9,7 @@ Priority ordering is by user safety and release readiness, not by UI polish.
 3. **Multi-hour soak memory test** on the 100k dataset; analytics query is 425ms, raw insert/count 3.37s/136ms and 10k import ~3s.
 4. **macOS build execution**, app bundle validation, signing/notarization on a Mac.
 5. **Windows Authenticode signing** and installer.
-6. **Arbitrary compose/reply uploads** and optional antivirus/attachment-retention policy; template-library picking is implemented.
+6. **Antivirus scanning and configurable attachment-retention policy**; ad-hoc and template-library attachments are implemented.
 7. **A/B experiment guardrails** (minimum sample, automatic winner warning, per-campaign variant detail); basic deterministic A/B is implemented.
 8. **AI auto-approval policy**; single and batch approval are implemented.
 9. **Hosted HTTPS unsubscribe/tracking service and abuse/rate-limit controls**; capability tokens and headers exist, but the user must provide the tunnel.

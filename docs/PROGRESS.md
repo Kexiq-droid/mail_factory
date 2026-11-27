@@ -48,7 +48,7 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 ### Campaigns
 
 - Templates with variable validation, defaults, versions, Tiptap editor and real-contact preview.
-- Per-version template attachments (25 MB/file, 40 MB/version, 10 files) with blocked executable types, version copy, API/UI, campaign delivery and compose/reply selection from the library.
+- Per-version template attachments (25 MB/file, 40 MB/version, 10 files) with blocked executable types, version copy, API/UI, campaign delivery, compose/reply library selection and ad-hoc uploads (24h cleanup).
 - Campaign CRUD, audience/account selection, start/pause/resume/cancel/duplicate/archive.
 - Campaign version snapshot and frozen template versions.
 - React Flow workflow builder with validation: one start, end required, no cycles, no unreachable/dead-end nodes.
@@ -114,8 +114,8 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 Final Windows artifacts at verification time:
 
 ```
-portable zip : 483d29296ff172ded43e69d394bf8ec407c832ec8c3be32b10207869f472c684
-MailPilot.exe: 3a78ff72b3d56ab242f561b98038402954a2195864dc0f6385687bcf19f62fec
+portable zip : ceaff2111a6b447c276de112b3c5f5dc3fbf4ba38260ccab3a82fc9ac048ed1f
+MailPilot.exe: cc5ba8167537baea2cac3e58e1cc318b769c124e921d2004086f06dd07e3b373
 ```
 
 Hashes change whenever the frontend bundle or Go code changes; always use the current `dist/*.sha256` file, not this snapshot, for distribution.

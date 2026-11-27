@@ -9,7 +9,7 @@ This file is deliberately blunt. Items are not hidden behind “future enhanceme
 3. **Long-running soak memory proof is incomplete.** A 10k import is 2.96s, 100k messages+events insert in 3.37s, and the 100k analytics query takes 425ms with a 1.6 MB heap after GC. A 30-query short soak shows stable heap; a multi-hour soak was not run.
 4. **macOS build untested.** Scripts and CI config exist; no macOS host was available. Signing/notarization not performed.
 5. **Windows build is unsigned.** SmartScreen warning is expected.
-6. **Compose/reply attachments come from the template library only.** Arbitrary attach-at-send upload is not implemented, and files are not antivirus-scanned.
+6. **Ad-hoc compose/reply attachments are not antivirus-scanned.** Uploads are size/type-limited and cleaned after 24h, but there is no AV engine.
 7. **AI campaign node requires manual approval.** It generates a per-contact draft; batch approve/reject is available, but there is no auto-approval mode.
 8. **Public unsubscribe requires an external HTTPS tunnel.** The app implements capability links, /u/{token}, suppression and List-Unsubscribe headers, but does not host public HTTPS itself.
 9. **Tracking is optional and needs a public HTTPS tunnel.** Open/click tokens are implemented, but disabled by default; no data is fabricated when disabled.

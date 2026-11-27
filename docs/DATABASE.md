@@ -55,6 +55,7 @@ SQLite 3 (WAL) via `modernc.org/sqlite` (no CGO). The schema is embedded and app
 - `0005_ai_drafts.sql` — per-contact AI drafts with approval status and generation reference.
 - `0006_unsubscribe.sql` — capability tokens for public one-click unsubscribe.
 - `0007_tracking.sql` — capability tokens for optional open pixel/click redirects.
+- `0008_compose_attachments.sql` — ad-hoc compose/reply uploads with 24h cleanup.
 - To evolve: add `000N_description.sql`, update the schema version constant and `docs/DATABASE.md`, run `go test ./...` and start once against a copy of a real data directory.
 
 ## Backup and restore
