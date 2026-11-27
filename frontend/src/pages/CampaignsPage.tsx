@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Archive,
@@ -55,7 +56,8 @@ export function CampaignsPage() {
   const { timezone } = useApp()
   const queryClient = useQueryClient()
   const [status, setStatus] = React.useState('all')
-  const [wizardOpen, setWizardOpen] = React.useState(false)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [wizardOpen, setWizardOpen] = React.useState(searchParams.get('new') === '1')
   const [detailID, setDetailID] = React.useState<number | null>(null)
 
   const query = useQuery({
@@ -89,6 +91,15 @@ export function CampaignsPage() {
       void queryClient.invalidateQueries({ queryKey: ['campaigns'] })
     },
   })
+
+  React.useEffect(() => {
+    if (searchParams.get('new') === '1') {
+      setWizardOpen(true)
+      const next = new URLSearchParams(searchParams)
+      next.delete('new')
+      setSearchParams(next, { replace: true })
+    }
+  }, [searchParams, setSearchParams])
 
   const items = query.data ?? []
   return (
