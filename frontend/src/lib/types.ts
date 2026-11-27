@@ -266,6 +266,17 @@ export interface TemplateAttachment {
   created_at: string
 }
 
+export interface AttachmentLibraryItem {
+  id: ID
+  template_id: ID
+  template_version_id: ID
+  template_name: string
+  filename: string
+  content_type: string
+  size: number
+  created_at: string
+}
+
 export interface RenderedTemplate {
   subject: string
   html: string

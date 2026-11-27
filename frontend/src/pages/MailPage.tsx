@@ -18,7 +18,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { get, post, qs } from '@/lib/api'
-import type { EmailAccount, InboxSummary, MailMessage, OutboundItem } from '@/lib/types'
+import type { AttachmentLibraryItem, EmailAccount, InboxSummary, MailMessage, OutboundItem } from '@/lib/types'
 import { cn } from '@/lib/cn'
 import { categoryLabels, formatDateTime, humanSize, relativeTime } from '@/lib/format'
 import { useApp } from '@/app/AppProvider'
@@ -65,6 +65,7 @@ export function MailPage() {
   const [showImages, setShowImages] = React.useState(false)
 
   const accounts = useQuery({ queryKey: ['accounts'], queryFn: () => get<EmailAccount[]>('/api/accounts') })
+  const library = useQuery({ queryKey: ['attachment-library'], queryFn: () => get<AttachmentLibraryItem[]>('/api/attachments/library') })
   const inbox = useQuery({
     queryKey: ['mail-inbox', folder, accountID, deferredQ, page],
     queryFn: () => get<{ items: InboxSummary[]; total: number; unread: number }>(`/api/mail/inbox${qs({ folder, account_id: accountID, q: deferredQ, page, page_size: 40 })}`),
@@ -229,6 +230,7 @@ export function MailPage() {
                   void queryClient.invalidateQueries({ queryKey: ['mail-inbox'] })
                   void queryClient.invalidateQueries({ queryKey: ['mail-message', selected] })
                 }}
+                library={library.data ?? []}
               />
             ) : (
               <EmptyState className="h-full" icon={<MailOpen className="h-5 w-5" />} title="Выберите письмо" description="Содержимое отображается в изолированном iframe. Внешние изображения заблокированы по умолчанию." />
@@ -241,6 +243,7 @@ export function MailPage() {
         open={composeOpen}
         onClose={() => setComposeOpen(false)}
         accounts={accounts.data ?? []}
+        library={library.data ?? []}
         onSent={() => { setComposeOpen(false); void queryClient.invalidateQueries({ queryKey: ['mail-inbox'] }) }}
       />
     </div>
@@ -266,6 +269,7 @@ function MessageView({
   onToggleImages,
   onClose,
   onChanged,
+  library,
 }: {
   message?: MailMessage
   loading: boolean
@@ -274,11 +278,13 @@ function MessageView({
   onToggleImages: (value: boolean) => void
   onClose: () => void
   onChanged: () => void
+  library: AttachmentLibraryItem[]
 }) {
   const [replyText, setReplyText] = React.useState('')
+  const [replyAttachmentIDs, setReplyAttachmentIDs] = React.useState<number[]>([])
   const [sending, setSending] = React.useState(false)
   const [classifyOpen, setClassifyOpen] = React.useState(false)
-  React.useEffect(() => setReplyText(''), [message?.id])
+  React.useEffect(() => { setReplyText(''); setReplyAttachmentIDs([]) }, [message?.id])
 
   if (loading || !message) {
     return <div className="space-y-3 p-5"><Skeleton className="h-6 w-2/3" /><Skeleton className="h-4 w-1/2" /><Skeleton className="h-48" /></div>
@@ -307,6 +313,7 @@ function MessageView({
         message_id: message.id,
         body_text: replyText,
         body_html: `<p>${escapeHTML(replyText).replace(/\n/g, '<br>')}</p>`,
+        attachment_ids: replyAttachmentIDs,
       })
       toast.success('Ответ отправлен')
       setReplyText('')
@@ -377,6 +384,7 @@ function MessageView({
       <div className="border-t border-line p-4">
         <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold"><MessageSquareReply className="h-3.5 w-3.5 text-faint" /> Ответить</div>
         <Textarea value={replyText} onChange={(event) => setReplyText(event.target.value)} rows={3} placeholder="Текст ответа. Будет отправлен с исходного аккаунта в той же переписке." />
+        <AttachmentPicker items={library} selected={replyAttachmentIDs} onChange={setReplyAttachmentIDs} />
         <div className="mt-2 flex items-center justify-between">
           <span className="text-[9.5px] text-faint">Ответ не отправляется автоматически без вашего действия.</span>
           <Button size="sm" variant="primary" loading={sending} onClick={() => void reply()}><Send className="h-3 w-3" /> Отправить</Button>
@@ -422,11 +430,12 @@ function ClassifyDialog({ open, onClose, message, onDone }: { open: boolean; onC
   )
 }
 
-function ComposeDialog({ open, onClose, accounts, onSent }: { open: boolean; onClose: () => void; accounts: EmailAccount[]; onSent: () => void }) {
+function ComposeDialog({ open, onClose, accounts, library, onSent }: { open: boolean; onClose: () => void; accounts: EmailAccount[]; library: AttachmentLibraryItem[]; onSent: () => void }) {
   const [accountID, setAccountID] = React.useState('')
   const [to, setTo] = React.useState('')
   const [subject, setSubject] = React.useState('')
   const [text, setText] = React.useState('')
+  const [attachmentIDs, setAttachmentIDs] = React.useState<number[]>([])
   const [sending, setSending] = React.useState(false)
   React.useEffect(() => {
     if (!accountID && accounts[0]) setAccountID(String(accounts[0].id))
@@ -447,6 +456,7 @@ function ComposeDialog({ open, onClose, accounts, onSent }: { open: boolean; onC
           <Field label="Кому *"><Input type="email" value={to} onChange={(event) => setTo(event.target.value)} placeholder="client@example.com" /></Field>
           <Field label="Тема"><Input value={subject} onChange={(event) => setSubject(event.target.value)} /></Field>
           <Field label="Текст"><Textarea value={text} onChange={(event) => setText(event.target.value)} rows={6} /></Field>
+          <AttachmentPicker items={library} selected={attachmentIDs} onChange={setAttachmentIDs} />
         </DialogBody>
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>Отмена</Button>
@@ -454,9 +464,9 @@ function ComposeDialog({ open, onClose, accounts, onSent }: { open: boolean; onC
             if (!accountID || !to.trim()) { toast.error('Укажите аккаунт и получателя'); return }
             setSending(true)
             try {
-              await post('/api/mail/compose', { account_id: Number(accountID), to, subject, text, body_text: text, body_html: `<p>${escapeHTML(text).replace(/\n/g, '<br>')}</p>` })
+              await post('/api/mail/compose', { account_id: Number(accountID), to, subject, text, body_text: text, body_html: `<p>${escapeHTML(text).replace(/\n/g, '<br>')}</p>`, attachment_ids: attachmentIDs })
               toast.success('Письмо отправлено')
-              setTo(''); setSubject(''); setText('')
+              setTo(''); setSubject(''); setText(''); setAttachmentIDs([])
               onSent()
             } catch (error) {
               toast.error(error instanceof Error ? error.message : 'Не удалось отправить')
@@ -465,6 +475,30 @@ function ComposeDialog({ open, onClose, accounts, onSent }: { open: boolean; onC
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  )
+}
+
+
+function AttachmentPicker({ items, selected, onChange }: { items: AttachmentLibraryItem[]; selected: number[]; onChange: (ids: number[]) => void }) {
+  if (!items.length) return null
+  return (
+    <div className="rounded-md border border-line bg-elevated/30 p-2">
+      <div className="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold text-muted"><Paperclip className="h-3 w-3" /> Вложения из шаблонов</div>
+      <div className="max-h-[110px] space-y-1 overflow-y-auto">
+        {items.map((item) => (
+          <label key={item.id} className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-[10px] hover:bg-elevated">
+            <input
+              type="checkbox"
+              checked={selected.includes(item.id)}
+              onChange={(event) => onChange(event.target.checked ? [...selected, item.id] : selected.filter((id) => id !== item.id))}
+              className="accent-[rgb(var(--accent))]"
+            />
+            <span className="min-w-0 flex-1 truncate">{item.filename}</span>
+            <span className="shrink-0 text-[9px] text-faint">{item.template_name} · {humanSize(item.size)}</span>
+          </label>
+        ))}
+      </div>
+    </div>
   )
 }
 
