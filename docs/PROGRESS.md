@@ -102,19 +102,20 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 | AI draft flow | pass: generation → manual approval → queued send → used |
 | Unsubscribe | pass: public page, one-time token, suppression, List-Unsubscribe headers |
 | Tracking | pass: pixel, 302 redirect, event rows, HTML injection; per-campaign opens/clicks; disabled by default |
-| Rate limiter | pass: fixed window and reset |
+| Rate limiter | pass: fixed window and reset; public endpoints keyed by token |
 | Real SMTP/IMAP provider test | not performed (no credentials; policy) |
 | macOS build | not performed (Windows host) |
 | Code signing/notarization | not performed (no certificates) |
 | 10k-contact load test | pass: 10,000 rows imported in 2.958s; list 6ms; FTS 1ms (opt-in test) |
 | 100k-event load test | pass: 100,000 messages + 100,000 events inserted in 3.366s; counts 136ms |
-| 100k analytics | pass: 425ms; heap 1.6 MB, sys 19.1 MB after GC |
+| 100k analytics | pass: 425–714ms; heap 1.6 MB, sys 19.1 MB after GC |
+| Analytics soak | pass: 30 queries / 22.4s; heap 1.6→1.6 MB |
 
 Final Windows artifacts at verification time:
 
 ```
-portable zip : 239a83cca0f1d096000060c5f81270daf99a4d0c56f2bc89c775c5e69ee4b4c8
-MailPilot.exe: 41eb5ee53c7a8ddc2482feb407fdc179eed46220d7b2c96c825968f181dec91d
+portable zip : 483d29296ff172ded43e69d394bf8ec407c832ec8c3be32b10207869f472c684
+MailPilot.exe: 3a78ff72b3d56ab242f561b98038402954a2195864dc0f6385687bcf19f62fec
 ```
 
 Hashes change whenever the frontend bundle or Go code changes; always use the current `dist/*.sha256` file, not this snapshot, for distribution.

@@ -111,7 +111,7 @@ Measured:
 messages=100000 events=100000 analytics=425ms sent=100000 opens=50000 clicks=50000 heap_alloc_mb=1.6 sys_mb=19.1
 ```
 
-The heap figure is the test process after `runtime.GC`, not a long-running soak.
+With `MAILPILOT_SOAK=1` the same test runs 30 analytics queries: 22.4s, heap 1.6 MB before and after GC. This is a short soak, not a multi-hour run.
 
 ## What is intentionally not tested
 

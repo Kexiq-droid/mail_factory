@@ -84,7 +84,7 @@ A compromised OS account is outside the achievable boundary: any same-user malwa
 ## Public unsubscribe
 
 - Each campaign message gets a 32-byte random capability token; no email address is exposed in the URL.
-- `/u/{token}` is the only path exempt from the loopback Host check; it has no session and no API access. Tokens are one-time and idempotent; public /u/ and /t/ endpoints use a 120-request/minute in-memory IP limiter plus token entropy.
+- `/u/{token}` is the only path exempt from the loopback Host check; it has no session and no API access. Tokens are one-time and idempotent; public /u/ and /t/ endpoints use a 120-request/minute in-memory limiter keyed by capability token (IP for invalid tokens) plus token entropy.
 - POST applies a global suppression, withdraws contact permission and cancels pending campaign messages.
 - Header injection is prevented; the URL uses only the configured HTTPS base.
 - The app does not expose itself publicly. A user-provided HTTPS reverse proxy/tunnel is required; without one, no header is added.

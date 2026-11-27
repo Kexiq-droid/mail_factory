@@ -264,6 +264,15 @@ func (s *Server) middleware(next http.Handler) http.Handler {
 			if host, _, err := net.SplitHostPort(r.RemoteAddr); err == nil {
 				key = host
 			}
+			// Tunneled traffic can share one proxy IP. Limit each capability token
+			// instead of all recipients behind the same tunnel.
+			parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
+			if len(parts) >= 2 && (parts[0] == "u" || (parts[0] == "t" && len(parts) >= 3)) {
+				token := parts[len(parts)-1]
+				if len(token) >= 16 {
+					key = "token:" + token
+				}
+			}
 			if !s.deps.Limiter.Allow(key) {
 				http.Error(w, "rate limited", http.StatusTooManyRequests)
 				return

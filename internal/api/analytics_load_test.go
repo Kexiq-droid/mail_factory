@@ -113,4 +113,19 @@ func TestLoadAnalytics100k(t *testing.T) {
 	t.Logf("messages=%d events=%d analytics=%s sent=%d opens=%d clicks=%d heap_alloc_mb=%.1f sys_mb=%.1f",
 		count, count, duration.Round(time.Millisecond), c.Sent, c.Opens, c.Clicks,
 		float64(mem.Alloc)/1024/1024, float64(mem.Sys)/1024/1024)
+	if os.Getenv("MAILPILOT_SOAK") == "1" {
+		runtime.GC()
+		runtime.ReadMemStats(&mem)
+		before := mem.HeapAlloc
+		soakStart := time.Now()
+		for i := 0; i < 30; i++ {
+			if _, err := s.analytics(ctx, req); err != nil {
+				t.Fatal(err)
+			}
+		}
+		runtime.GC()
+		runtime.ReadMemStats(&mem)
+		t.Logf("soak_queries=30 duration=%s heap_before_mb=%.1f heap_after_mb=%.1f",
+			time.Since(soakStart).Round(time.Millisecond), float64(before)/1024/1024, float64(mem.HeapAlloc)/1024/1024)
+	}
 }
