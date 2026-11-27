@@ -205,7 +205,7 @@ func (s *Store) CreateCampaign(ctx context.Context, in CampaignInput) (*Campaign
 	if _, err := tx.ExecContext(ctx, `INSERT INTO campaign_versions(campaign_id,version,snapshot_json) VALUES(?,1,'{}')`, campaignID); err != nil {
 		return nil, err
 	}
-	s.Audit(ctx, "campaign.created", "campaign", campaignID, "{}")
+	auditTx(ctx, tx, "campaign.created", "campaign", campaignID, "{}")
 	if err := tx.Commit(); err != nil {
 		return nil, err
 	}
@@ -319,7 +319,7 @@ func (s *Store) UpdateCampaign(ctx context.Context, id int64, in CampaignInput) 
 			}
 		}
 	}
-	s.Audit(ctx, "campaign.updated", "campaign", id, "{}")
+	auditTx(ctx, tx, "campaign.updated", "campaign", id, "{}")
 	if err := tx.Commit(); err != nil {
 		return nil, err
 	}
@@ -425,7 +425,7 @@ func (s *Store) StartCampaign(ctx context.Context, id int64) (*Campaign, error) 
 		WHERE campaign_id=? AND status IN ('scheduled','deferred','pending')`, NowUTC(), NowUTC(), id); err != nil {
 		return nil, err
 	}
-	s.Audit(ctx, "campaign.started", "campaign", id, fmt.Sprintf(`{"version":%d}`, nextVersion))
+	auditTx(ctx, tx, "campaign.started", "campaign", id, fmt.Sprintf(`{"version":%d}`, nextVersion))
 	if err := tx.Commit(); err != nil {
 		return nil, err
 	}

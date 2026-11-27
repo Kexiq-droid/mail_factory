@@ -303,6 +303,20 @@ func (s *Store) CreateContact(ctx context.Context, input ContactInput) (*Contact
 		return nil, err
 	}
 	defer func() { _ = tx.Rollback() }()
+	id, err := s.insertContactTx(ctx, tx, input, email, statusID, permission, permAt)
+	if err != nil {
+		return nil, err
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, err
+	}
+	return s.Contact(ctx, id)
+}
+
+// insertContactTx performs the write half of contact creation. It is also used
+// by the bounded bulk-import path so large imports do not pay one fsync per
+// contact.
+func (s *Store) insertContactTx(ctx context.Context, tx *sql.Tx, input ContactInput, email string, statusID int64, permission, permAt string) (int64, error) {
 	res, err := tx.ExecContext(ctx, `INSERT INTO contacts
 		(first_name,last_name,middle_name,position,company_id,email,phone,website,source,status_id,
 		 permission_status,permission_basis,permission_at,notes,next_contact_at)
@@ -313,51 +327,176 @@ func (s *Store) CreateContact(ctx context.Context, input ContactInput) (*Contact
 		CleanString(input.PermissionBasis, 500), permAt, CleanString(input.Notes, 10000), input.NextContactAt)
 	if err != nil {
 		if isUniqueErr(err) {
-			return nil, fmt.Errorf("%w: contact with this email already exists", ErrConflict)
+			return 0, fmt.Errorf("%w: contact with this email already exists", ErrConflict)
 		}
-		return nil, err
+		return 0, err
 	}
 	id, err := res.LastInsertId()
 	if err != nil {
-		return nil, err
+		return 0, err
 	}
 	if _, err := tx.ExecContext(ctx, `INSERT INTO contact_emails(contact_id,email,is_primary) VALUES(?,?,1)`, id, email); err != nil {
-		return nil, err
+		return 0, err
 	}
 	for _, extra := range input.AdditionalEmails {
 		normalized, err := NormalizeEmail(extra)
 		if err != nil {
-			return nil, fmt.Errorf("%w: additional email %q is invalid", ErrInvalid, extra)
+			return 0, fmt.Errorf("%w: additional email %q is invalid", ErrInvalid, extra)
 		}
 		if normalized == email {
 			continue
 		}
 		if _, err := tx.ExecContext(ctx, `INSERT INTO contact_emails(contact_id,email,is_primary) VALUES(?,?,0)`, id, normalized); err != nil {
 			if isUniqueErr(err) {
-				return nil, fmt.Errorf("%w: additional email %s is already used", ErrConflict, normalized)
+				return 0, fmt.Errorf("%w: additional email %s is already used", ErrConflict, normalized)
 			}
-			return nil, err
+			return 0, err
 		}
 	}
 	_, err = tx.ExecContext(ctx, `INSERT INTO contact_permissions(contact_id,email,status,basis,source,valid_from)
 		VALUES(?,?,?,?,?,?)`, id, email, permission, CleanString(input.PermissionBasis, 500), "manual", permAt)
 	if err != nil {
-		return nil, err
+		return 0, err
 	}
 	if err := s.replaceTagsTx(ctx, tx, id, input.Tags); err != nil {
-		return nil, err
+		return 0, err
 	}
 	if err := s.upsertCustomFieldsTx(ctx, tx, "contact", id, input.CustomFields); err != nil {
-		return nil, err
+		return 0, err
 	}
 	if _, err := tx.ExecContext(ctx, `INSERT INTO audit_log(action,entity_type,entity_id,details_json)
 		VALUES('contact.created','contact',?,json_object('email',?))`, id, email); err != nil {
-		return nil, err
+		return 0, err
+	}
+	return id, nil
+}
+
+type ContactBatchInput struct {
+	Row   int
+	Input ContactInput
+}
+
+type ContactBatchFailure struct {
+	Row int
+	Err error
+}
+
+// CreateContactsBatch inserts up to 10,000 contacts in a single SQLite
+// transaction. Each row is wrapped in a savepoint so a bad row cannot leave a
+// partially inserted contact. It is used by the spreadsheet importer; regular
+// single-contact creation keeps its own transaction.
+func (s *Store) CreateContactsBatch(ctx context.Context, rows []ContactBatchInput) ([]int64, []ContactBatchFailure, error) {
+	if len(rows) == 0 {
+		return nil, nil, nil
+	}
+	if len(rows) > 10000 {
+		return nil, nil, fmt.Errorf("%w: too many contacts in one batch", ErrInvalid)
+	}
+	statusCache := map[int64]int64{}
+	for i := range rows {
+		sid := rows[i].Input.StatusID
+		if _, ok := statusCache[sid]; ok {
+			continue
+		}
+		resolved, err := s.resolveStatus(ctx, sid, "new")
+		if err != nil {
+			return nil, nil, err
+		}
+		statusCache[sid] = resolved
+	}
+	if err := s.validateCompaniesForBatch(ctx, rows); err != nil {
+		return nil, nil, err
+	}
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer func() { _ = tx.Rollback() }()
+	ids := make([]int64, len(rows))
+	failures := make([]ContactBatchFailure, 0)
+	for i := range rows {
+		input := rows[i].Input
+		email, err := NormalizeEmail(input.Email)
+		if err != nil {
+			failures = append(failures, ContactBatchFailure{Row: rows[i].Row, Err: fmt.Errorf("%w: %v", ErrInvalid, err)})
+			continue
+		}
+		permission := input.PermissionStatus
+		if permission == "" {
+			permission = "unknown"
+		}
+		if permission != "granted" && permission != "unknown" && permission != "withdrawn" && permission != "expired" {
+			failures = append(failures, ContactBatchFailure{Row: rows[i].Row, Err: fmt.Errorf("%w: invalid permission status", ErrInvalid)})
+			continue
+		}
+		if permission == "granted" && strings.TrimSpace(input.PermissionBasis) == "" {
+			failures = append(failures, ContactBatchFailure{Row: rows[i].Row, Err: fmt.Errorf("%w: permission basis is required", ErrInvalid)})
+			continue
+		}
+		rowStatus := statusCache[input.StatusID]
+		permAt := input.PermissionAt
+		if permission == "granted" && permAt == "" {
+			permAt = NowUTC()
+		}
+		savepoint := fmt.Sprintf("contact_import_%d", i)
+		if _, err := tx.ExecContext(ctx, "SAVEPOINT "+savepoint); err != nil {
+			return nil, nil, err
+		}
+		id, err := s.insertContactTx(ctx, tx, input, email, rowStatus, permission, permAt)
+		if err != nil {
+			_, _ = tx.ExecContext(ctx, "ROLLBACK TO "+savepoint)
+			_, _ = tx.ExecContext(ctx, "RELEASE "+savepoint)
+			failures = append(failures, ContactBatchFailure{Row: rows[i].Row, Err: err})
+			continue
+		}
+		if _, err := tx.ExecContext(ctx, "RELEASE "+savepoint); err != nil {
+			return nil, nil, err
+		}
+		ids[i] = id
 	}
 	if err := tx.Commit(); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	return s.Contact(ctx, id)
+	return ids, failures, nil
+}
+
+func (s *Store) validateCompaniesForBatch(ctx context.Context, rows []ContactBatchInput) error {
+	seen := map[int64]bool{}
+	ids := make([]any, 0)
+	for i := range rows {
+		id := rows[i].Input.CompanyID
+		if id == nil || seen[*id] {
+			continue
+		}
+		seen[*id] = true
+		ids = append(ids, *id)
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	placeholders := strings.TrimSuffix(strings.Repeat("?,", len(ids)), ",")
+	found := map[int64]bool{}
+	result, err := s.DB.QueryContext(ctx, `SELECT id FROM companies WHERE id IN (`+placeholders+`)`, ids...)
+	if err != nil {
+		return err
+	}
+	defer result.Close()
+	for result.Next() {
+		var id int64
+		if err := result.Scan(&id); err != nil {
+			return err
+		}
+		found[id] = true
+	}
+	if err := result.Err(); err != nil {
+		return err
+	}
+	for id := range seen {
+		if !found[id] {
+			return fmt.Errorf("%w: company %d not found", ErrInvalid, id)
+		}
+	}
+	return nil
 }
 
 func (s *Store) UpdateContact(ctx context.Context, id int64, input ContactInput) (*Contact, error) {

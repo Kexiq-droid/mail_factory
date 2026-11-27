@@ -32,6 +32,14 @@ func New(db *database.DB, vault *security.Vault, dataDir string) *Store {
 	return &Store{DB: db, Vault: vault, DataDir: dataDir, OAuthEndpoints: oauth.GoogleEndpoints}
 }
 
+func auditTx(ctx context.Context, tx *sql.Tx, action, entityType string, entityID int64, details string) {
+	if details == "" {
+		details = "{}"
+	}
+	_, _ = tx.ExecContext(ctx, `INSERT INTO audit_log(action,entity_type,entity_id,details_json) VALUES(?,?,?,?)`,
+		action, entityType, entityID, details)
+}
+
 func (s *Store) Audit(ctx context.Context, action, entityType string, entityID int64, details string) {
 	if details == "" {
 		details = "{}"

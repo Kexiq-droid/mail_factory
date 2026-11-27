@@ -128,7 +128,7 @@ func (s *Store) CreateWorkflow(ctx context.Context, in WorkflowInput) (*Workflow
 	if _, err := tx.ExecContext(ctx, `INSERT INTO workflow_versions(workflow_id,version,snapshot_json) VALUES(?,1,?)`, id, string(snapshot)); err != nil {
 		return nil, err
 	}
-	s.Audit(ctx, "workflow.created", "workflow", id, "{}")
+	auditTx(ctx, tx, "workflow.created", "workflow", id, "{}")
 	if err := tx.Commit(); err != nil {
 		return nil, err
 	}
@@ -173,7 +173,7 @@ func (s *Store) UpdateWorkflow(ctx context.Context, id int64, in WorkflowInput) 
 	if _, err := tx.ExecContext(ctx, `INSERT INTO workflow_versions(workflow_id,version,snapshot_json) VALUES(?,?,?)`, id, next, string(snapshot)); err != nil {
 		return nil, err
 	}
-	s.Audit(ctx, "workflow.updated", "workflow", id, fmt.Sprintf(`{"version":%d}`, next))
+	auditTx(ctx, tx, "workflow.updated", "workflow", id, fmt.Sprintf(`{"version":%d}`, next))
 	if err := tx.Commit(); err != nil {
 		return nil, err
 	}

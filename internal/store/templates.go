@@ -147,7 +147,7 @@ func (s *Store) CreateTemplate(ctx context.Context, in TemplateInput) (*Template
 		VALUES(?,1,?,?,?,?)`, id, CleanString(in.Subject, 500), bodyHTML, in.BodyText, in.Format); err != nil {
 		return nil, err
 	}
-	s.Audit(ctx, "template.created", "template", id, `{}`)
+	auditTx(ctx, tx, "template.created", "template", id, `{}`)
 	if err := tx.Commit(); err != nil {
 		return nil, err
 	}
@@ -185,7 +185,7 @@ func (s *Store) UpdateTemplate(ctx context.Context, id int64, in TemplateInput) 
 		VALUES(?,?,?,?,?,?)`, id, next, CleanString(in.Subject, 500), bodyHTML, in.BodyText, in.Format); err != nil {
 		return nil, err
 	}
-	s.Audit(ctx, "template.updated", "template", id, fmt.Sprintf(`{"version":%d}`, next))
+	auditTx(ctx, tx, "template.updated", "template", id, fmt.Sprintf(`{"version":%d}`, next))
 	if err := tx.Commit(); err != nil {
 		return nil, err
 	}

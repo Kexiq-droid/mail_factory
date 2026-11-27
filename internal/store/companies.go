@@ -182,7 +182,7 @@ func (s *Store) CreateCompany(ctx context.Context, input CompanyInput) (*Company
 	if err := s.upsertCustomFieldsTx(ctx, tx, "company", id, input.CustomFields); err != nil {
 		return nil, err
 	}
-	s.Audit(ctx, "company.created", "company", id, `{}`)
+	auditTx(ctx, tx, "company.created", "company", id, `{}`)
 	if err := tx.Commit(); err != nil {
 		return nil, err
 	}
@@ -219,7 +219,7 @@ func (s *Store) UpdateCompany(ctx context.Context, id int64, input CompanyInput)
 	if err := s.upsertCustomFieldsTx(ctx, tx, "company", id, input.CustomFields); err != nil {
 		return nil, err
 	}
-	s.Audit(ctx, "company.updated", "company", id, `{}`)
+	auditTx(ctx, tx, "company.updated", "company", id, `{}`)
 	if err := tx.Commit(); err != nil {
 		return nil, err
 	}

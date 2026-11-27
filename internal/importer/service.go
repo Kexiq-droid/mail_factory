@@ -64,6 +64,7 @@ func Commit(ctx context.Context, st *store.Store, req CommitRequest) (*Report, e
 		req.DuplicateMode = "skip"
 	}
 	report := &Report{BatchID: req.Batch.ID, Status: "completed", ErrorDetails: []store.ImportError{}}
+	pending := make([]store.ContactBatchInput, 0)
 	records, _ := BuildRecords(*sheet, req.HeaderRow, req.Mapping)
 	if len(records) > 10000 {
 		return nil, errors.New("за один импорт можно загрузить не более 10 000 строк")
@@ -156,17 +157,32 @@ func Commit(ctx context.Context, st *store.Store, req CommitRequest) (*Report, e
 			report.ErrorDetails = append(report.ErrorDetails, store.ImportError{Row: rowNumber, Email: email, Code: "lookup_failed", Message: err.Error()})
 			continue
 		}
-		if _, err := st.CreateContact(ctx, input); err != nil {
-			report.Errors++
-			code := "create_failed"
-			if errors.Is(err, store.ErrConflict) {
-				code = "duplicate"
-			}
-			report.ErrorDetails = append(report.ErrorDetails, store.ImportError{Row: rowNumber, Email: email, Code: code, Message: err.Error()})
-			_ = st.RecordImportError(ctx, req.Batch.ID, rowNumber, email, code, err.Error(), "")
-			continue
+		pending = append(pending, store.ContactBatchInput{Row: rowNumber, Input: input})
+	}
+	if len(pending) > 0 {
+		_, failures, batchErr := st.CreateContactsBatch(ctx, pending)
+		if batchErr != nil {
+			return nil, fmt.Errorf("create imported contacts: %w", batchErr)
 		}
-		report.Imported++
+		failedByRow := map[int]error{}
+		for _, failure := range failures {
+			failedByRow[failure.Row] = failure.Err
+		}
+		for _, item := range pending {
+			if failure, failed := failedByRow[item.Row]; failed {
+				report.Errors++
+				code := "create_failed"
+				if errors.Is(failure, store.ErrConflict) {
+					code = "duplicate"
+				}
+				if len(report.ErrorDetails) < 200 {
+					report.ErrorDetails = append(report.ErrorDetails, store.ImportError{Row: item.Row, Email: item.Input.Email, Code: code, Message: failure.Error()})
+				}
+				_ = st.RecordImportError(ctx, req.Batch.ID, item.Row, item.Input.Email, code, failure.Error(), "")
+				continue
+			}
+			report.Imported++
+		}
 	}
 	report.Total = len(records)
 	if report.Errors > 0 && report.Imported == 0 && report.Updated == 0 {
