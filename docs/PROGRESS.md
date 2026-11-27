@@ -1,11 +1,28 @@
 # Progress
 
 Last updated: 2026-11-27 (Asia/Bangkok)
-Release status: **CORE_READY** — not `RELEASE_READY`; see `KNOWN_ISSUES.md`.
+Release status: **LOCAL_RC_READY** — not `RELEASE_READY`; see `KNOWN_ISSUES.md`.
+
+## Local RC scope
+
+**Included and verified on Windows:**
+
+- portable one-file GUI build, demo seed, migrations, CRM, import, templates, attachments, campaigns, queue, A/B, AI drafts with approval, mail client, deliverability, analytics, tracking, unsubscribe, notifications and backups;
+- Go/API/unit tests, frontend Vitest/lint, Playwright E2E and standalone ZIP smoke.
+
+**Not verified in this environment (external constraints):**
+
+- live Gmail OAuth, SMTP/IMAP providers and Telegram;
+- macOS runtime, signing/notarization;
+- antivirus scanning;
+- a multi-hour memory soak;
+- a hosted public unsubscribe/tracking endpoint.
+
+This is a local RC for evaluation, not a production release.
 
 ## Current stage
 
-Phase 8 (release preparation) is in progress. Foundation, CRM, email core (including Google desktop OAuth), campaign engine, deliverability, AI, analytics, scheduler, notifications and backup are implemented. The remaining work is external verification, platform signing, performance proof and a small set of completeness items.
+Phase 8 (release preparation) is complete for a Windows local RC. Foundation, CRM, email core (including Google desktop OAuth), campaign engine, deliverability, AI, analytics, scheduler, notifications and backup are implemented. The remaining work is external verification, platform signing, performance proof and a small set of completeness items.
 
 ## Completed
 
@@ -73,7 +90,7 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 
 ### Release
 
-- Windows portable build script and verified artifact: `dist/MailPilot-0.1.0-dev-windows-x64-portable.zip`.
+- Windows portable build script and verified artifact: `dist/MailPilot-0.2.0-rc.1-windows-x64-portable.zip`.
 - macOS build script + iconset + CI matrix prepared.
 - Go/API/unit/backup tests, frontend Vitest, Playwright E2E.
 - Documentation suite and screenshots.
@@ -90,8 +107,8 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 | Playwright E2E | 1 smoke test passes: onboarding, contact creation, palette, theme, all routes, no browser errors |
 | Windows frontend + Go build | pass |
 | Windows GUI build with icon/manifest | pass |
-| Windows portable zip | pass (`dist/MailPilot-0.1.0-dev-windows-x64-portable.zip`) |
-| Production exe smoke | started from `dist`, `/api/health` returned `status=ok`, version `0.1.0-dev` |
+| Windows portable zip | pass (`dist/MailPilot-0.2.0-rc.1-windows-x64-portable.zip`) |
+| Production exe smoke | started from `dist`, `/api/health` returned `status=ok`, version `0.2.0-rc.1` |
 | Standalone ZIP smoke | pass: extracted, `status=ok`, demo seed ready, migrations applied |
 | Backup sanitization test | pass |
 | Local TLS SMTP send test | pass |
@@ -116,8 +133,8 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 Final Windows artifacts at verification time:
 
 ```
-portable zip : e80bead3a1a47c0c58992ee4059d9ec6489457c477e3519ed4bef5840fe33b37
-MailPilot.exe: 6434a14ec29b613b23ffa739d5ceea355cb429a9807326cb61e46126275a35da
+portable zip : b17bb3b6679313134556c1bf59f3c7246047c12da180f47518dd8934327767be
+MailPilot.exe: 3ea7266857e48688da089b828582c0692456aa2e3d5a3b73580694fcc6045ef4
 ```
 
 Hashes change whenever the frontend bundle or Go code changes; always use the current `dist/*.sha256` file, not this snapshot, for distribution.

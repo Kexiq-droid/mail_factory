@@ -130,7 +130,7 @@ The working name is not part of the architecture. User-visible branding is isola
 | Secrets protected | DPAPI verified on Windows; macOS Keychain not implemented (keyfile fallback) |
 | Critical automated tests | Go/API/unit/backup tests pass; Playwright smoke passes |
 | Platform builds | Windows verified; macOS arm64/amd64 cross-compiled unsigned, not executed |
-| Release status | **CORE_READY**, not RELEASE_READY |
+| Release status | **LOCAL_RC_READY**, not RELEASE_READY |
 
 ## Delivery policy
 

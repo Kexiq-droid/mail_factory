@@ -4,7 +4,7 @@
 
 Приложение работает на компьютере пользователя. Данные хранятся в SQLite и файловом хранилище в системной директории. Внешний сервер не требуется, Node.js/Go/Docker не нужны конечному пользователю.
 
-> **Статус: `CORE_READY`**, не `RELEASE_READY`. Полный список ограничений и блокеров: [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md). Текущий прогресс и результаты проверок: [docs/PROGRESS.md](docs/PROGRESS.md).
+> **Статус: `LOCAL_RC_READY`**, не `RELEASE_READY`. Полный список ограничений и блокеров: [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md). Текущий прогресс и результаты проверок: [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ![Dashboard](docs/screenshots/dashboard.png)
 
@@ -44,10 +44,10 @@ go run ./cmd/mailpilot
 Приложение само откроет браузер. Для сборки одного файла:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.0-dev
+powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.2.0-rc.1
 ```
 
-Результат: `dist/MailPilot-0.1.0-dev-windows-x64-portable.zip`.
+Результат: `dist/MailPilot-0.2.0-rc.1-windows-x64-portable.zip`.
 
 ## Проверки
 

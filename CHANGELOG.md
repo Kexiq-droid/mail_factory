@@ -2,6 +2,33 @@
 
 All notable changes to this local build.
 
+## [0.2.0-rc.1] — 2026-11-27
+
+Local RC milestone.
+
+### Added
+
+- Template and ad-hoc compose/reply attachments with size/type limits and cleanup.
+- A/B campaign variants with frozen template versions and variant analytics.
+- Per-contact AI campaign drafts with single/batch approval and approved-draft send.
+- Token-based public unsubscribe, List-Unsubscribe headers and public tracking pixel/click endpoints.
+- Human/bot-separated tracking, per-campaign opens/clicks and 120/min per-token public rate limiting.
+- Isolated `--demo` workspace and Windows portable build smoke test.
+- Windows portable build, cross-compiled unsigned macOS arm64/amd64 app bundles and CI matrix.
+
+### Changed
+
+- Staged restore now replaces the attachment tree with a recovery copy.
+- 10k import/list and 100k analytics measurements recorded; analytics query ~425ms, heap ~1.6MB.
+- Session cookie uses SameSite=Lax for OAuth callback; CSRF remains required for mutations.
+
+### Known external blockers
+
+- No live Gmail OAuth/SMTP/IMAP verification.
+- macOS bundles were not executed/signed/notarized.
+- Public unsubscribe/tracking requires a user-provided HTTPS tunnel.
+- No antivirus scanning.
+
 ## [0.1.0-dev] — 2026-11-27
 
 ### Added

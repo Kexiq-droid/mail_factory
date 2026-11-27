@@ -12,7 +12,7 @@ Before work, read:
 4. `docs/DATABASE.md` — schema rules.
 5. `docs/KNOWN_ISSUES.md` — do not repeat known blockers.
 
-Current status: **CORE_READY**. Do not claim `RELEASE_READY` until Gmail OAuth, live provider verification, IMAP integration, macOS signing, 10k performance proof and the release checklist are complete.
+Current status: **LOCAL_RC_READY** (Windows local RC; macOS cross-compiled only). Do not claim `RELEASE_READY` until Gmail OAuth/live provider verification, macOS runtime/signing, hosted unsubscribe/tracking and the release checklist are complete.
 
 Update `docs/PROGRESS.md` after every meaningful slice. Record tests actually run; never claim an unexecuted check.
 
