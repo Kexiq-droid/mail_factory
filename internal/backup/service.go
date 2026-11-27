@@ -351,14 +351,31 @@ func ApplyPending(dirs config.Dirs) error {
 		return err
 	}
 	attachments := filepath.Join(stage, "attachments")
-	if info, err := os.Stat(attachments); err == nil && info.IsDir() {
-		entries, _ := os.ReadDir(attachments)
-		for _, entry := range entries {
-			_ = copyTree(filepath.Join(attachments, entry.Name()), filepath.Join(dirs.Attachments, entry.Name()))
+	oldAttachments := filepath.Join(dirs.Root, "pre-restore-attachments-"+time.Now().Format("20060102-150405"))
+	hadOldAttachments := false
+	if _, err := os.Stat(dirs.Attachments); err == nil {
+		if err := os.Rename(dirs.Attachments, oldAttachments); err != nil {
+			return err
 		}
+		hadOldAttachments = true
+	}
+	restoreAttachments := func() error {
+		if info, err := os.Stat(attachments); err == nil && info.IsDir() {
+			return os.Rename(attachments, dirs.Attachments)
+		}
+		return os.MkdirAll(dirs.Attachments, 0o700)
+	}
+	if err := restoreAttachments(); err != nil {
+		if hadOldAttachments {
+			_ = os.Rename(oldAttachments, dirs.Attachments)
+		}
+		return err
 	}
 	_ = os.Remove(marker)
 	_ = os.RemoveAll(stage)
+	if hadOldAttachments {
+		_ = os.RemoveAll(oldAttachments)
+	}
 	// A restored database may be older than the mail state it replaces.
 	// Force the operator to verify suppression and permissions before sending.
 	restored, err := sql.Open("sqlite", "file:"+filepath.ToSlash(dirs.Database)+"?mode=rw")

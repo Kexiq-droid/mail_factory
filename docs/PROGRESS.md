@@ -98,6 +98,7 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 | Google OAuth mock flow | pass (PKCE/state, exchange, refresh, callback, account creation) |
 | IMAP TLS integration | pass (TLS connect, LOGIN, SELECT, LIST, UID SEARCH + BODY[] fetch) |
 | Demo seeding | pass: three contacts/one company/one template/one campaign; second seed is idempotent |
+| Restore attachments | pass: old files replaced, recovery copy isolated |
 | Template attachments | pass: upload/list/delete, blocked executable, version snapshot, fake-sender MIME delivery |
 | A/B split | pass: deterministic distribution test (1000 contacts, 50/50 within bounds) |
 | AI draft flow | pass: generation → manual approval → queued send → used |
@@ -115,8 +116,8 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 Final Windows artifacts at verification time:
 
 ```
-portable zip : 70a986f6e9daf59128bff156e15b7a93a4406663768b856bf7442680cc388049
-MailPilot.exe: 5cef52b94dacf2ae951f99993b0510eadccd0d5b0a04e506cbe7e0a1609096ed
+portable zip : e80bead3a1a47c0c58992ee4059d9ec6489457c477e3519ed4bef5840fe33b37
+MailPilot.exe: 6434a14ec29b613b23ffa739d5ceea355cb429a9807326cb61e46126275a35da
 ```
 
 Hashes change whenever the frontend bundle or Go code changes; always use the current `dist/*.sha256` file, not this snapshot, for distribution.

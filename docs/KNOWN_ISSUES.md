@@ -36,7 +36,7 @@ This file is deliberately blunt. Items are not hidden behind “future enhanceme
 24. Campaign wizard contact selection beyond first 200 requires “all available”; advanced segment builder missing.
 25. Analytics average response time query may include approximate campaign/contact joins for template performance.
 26. Scheduler uses browser-local date arithmetic for the grid plus the selected account timezone for item placement; DST edge cases need tests.
-27. Backup restore leaves old attachment files in place; it copies restored files but does not delete extras. No silent data loss, but stale files can remain.
+27. Backup restore replaces the attachment tree; a failed swap leaves a `pre-restore-attachments-*` recovery copy for manual cleanup.
 28. Auto-backup timer starts after app launch; first automatic backup may be delayed by 30 minutes.
 29. OAuth support is limited to Google; Yandex/Mail.ru OAuth and Gmail API are not implemented. The Google scope is full mail access because XOAUTH2 is used.
 30. Email HTML preview allows inline styles but the sanitizer strips `style` attributes; some real emails may look simpler than the original.

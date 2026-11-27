@@ -31,7 +31,7 @@ All notable changes to this local build.
 - Dashboard, analytics, CSV/XLSX export.
 - Scheduler with manual tasks.
 - In-app, Telegram and email notification channels.
-- Manual/scheduled backups with secret stripping and staged restore.
+- Manual/scheduled backups with secret stripping and staged restore that replaces attachment trees.
 - Windows GUI build, icon, manifest, portable zip; macOS build scripts and CI; unsigned Darwin arm64/amd64 cross-compile check.
 - Isolated `--demo` mode with idempotent synthetic contacts/template/workflow/campaign seed.
 - Documentation suite and Playwright smoke test.
