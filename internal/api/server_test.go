@@ -284,6 +284,12 @@ func TestLaunchAuthCSRFAndHostProtection(t *testing.T) {
 		t.Fatalf("delete attachment status = %d body=%s", resp.StatusCode, data)
 	}
 	resp.Body.Close()
+	analyticsResp := doJSON(t, client, base+"/api/analytics?period=30d", http.MethodGet, nil, "")
+	if analyticsResp.StatusCode != http.StatusOK {
+		data, _ := io.ReadAll(analyticsResp.Body)
+		t.Fatalf("analytics status = %d body=%s", analyticsResp.StatusCode, data)
+	}
+	analyticsResp.Body.Close()
 }
 
 func doJSON(t *testing.T, client *http.Client, url, method string, body []byte, csrf string) *http.Response {

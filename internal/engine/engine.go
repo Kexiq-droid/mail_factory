@@ -2,6 +2,7 @@ package engine
 
 import (
 	"context"
+	"crypto/sha256"
 	"database/sql"
 	"encoding/json"
 	"errors"
@@ -343,8 +344,20 @@ func (e *Engine) executeSend(ctx context.Context, item store.DueCampaignContact,
 		return
 	}
 	versionID := snap.TemplateVersions[node.Key]
-	if versionID == 0 {
-		versionID = snap.TemplateVersions[node.Key]
+	variant := ""
+	if abVersionID := snap.ABTemplateVersions[node.Key]; abVersionID > 0 {
+		split := 50
+		var abConfig struct {
+			ABSplit int `json:"ab_split"`
+		}
+		_ = json.Unmarshal([]byte(node.ConfigJSON), &abConfig)
+		if abConfig.ABSplit >= 1 && abConfig.ABSplit <= 99 {
+			split = abConfig.ABSplit
+		}
+		variant = chooseVariant(item.CampaignID, item.ContactID, node.Key, split)
+		if variant == "B" {
+			versionID = abVersionID
+		}
 	}
 	var version *store.TemplateVersion
 	if versionID > 0 {
@@ -422,13 +435,28 @@ func (e *Engine) executeSend(ctx context.Context, item store.DueCampaignContact,
 		IdempotencyKey: idempotency, CampaignID: &item.CampaignID, ContactID: &item.ContactID,
 		AccountID: account.ID, TemplateVersionID: &version.ID, Kind: "campaign",
 		ToEmail: contact.Email, FromEmail: account.Email, Subject: rendered.Subject,
-		BodyHTML: rendered.HTML, BodyText: rendered.Text, AttachmentsJSON: attachmentsJSON, ScheduledAt: store.NowUTC(),
+		BodyHTML: rendered.HTML, BodyText: rendered.Text, AttachmentsJSON: attachmentsJSON, Variant: variant, ScheduledAt: store.NowUTC(),
 	})
 	if err != nil {
 		e.setError(err)
 		return
 	}
 	_ = e.store.SetCampaignContactState(ctx, item.CampaignID, item.ContactID, "waiting_send", node.Key, "", "", strconv.FormatInt(msgID, 10))
+}
+
+func chooseVariant(campaignID, contactID int64, nodeKey string, split int) string {
+	if split < 1 {
+		split = 1
+	}
+	if split > 99 {
+		split = 99
+	}
+	sum := sha256.Sum256([]byte(fmt.Sprintf("%d:%d:%s", campaignID, contactID, nodeKey)))
+	bucket := int(sum[0]) % 100
+	if bucket < split {
+		return "A"
+	}
+	return "B"
 }
 
 type queuedAttachment struct {

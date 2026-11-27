@@ -31,12 +31,13 @@ type CampaignDetail struct {
 }
 
 type CampaignSnapshot struct {
-	WorkflowID       int64            `json:"workflow_id"`
-	WorkflowVersion  int              `json:"workflow_version"`
-	Nodes            []WorkflowNode   `json:"nodes"`
-	Edges            []WorkflowEdge   `json:"edges"`
-	TemplateVersions map[string]int64 `json:"template_versions"`
-	Settings         string           `json:"settings"`
+	WorkflowID         int64            `json:"workflow_id"`
+	WorkflowVersion    int              `json:"workflow_version"`
+	Nodes              []WorkflowNode   `json:"nodes"`
+	Edges              []WorkflowEdge   `json:"edges"`
+	TemplateVersions   map[string]int64 `json:"template_versions"`
+	ABTemplateVersions map[string]int64 `json:"ab_template_versions,omitempty"`
+	Settings           string           `json:"settings"`
 }
 
 const campaignSelect = `SELECT c.id,c.name,c.status,c.workflow_id,c.template_id,c.segment_json,c.settings_json,
@@ -355,7 +356,8 @@ func (s *Store) StartCampaign(ctx context.Context, id int64) (*Campaign, error) 
 	}
 	snapshot := CampaignSnapshot{
 		WorkflowID: *c.WorkflowID, WorkflowVersion: workflow.CurrentVersion,
-		Nodes: workflow.Nodes, Edges: workflow.Edges, TemplateVersions: map[string]int64{}, Settings: c.SettingsJSON,
+		Nodes: workflow.Nodes, Edges: workflow.Edges, TemplateVersions: map[string]int64{},
+		ABTemplateVersions: map[string]int64{}, Settings: c.SettingsJSON,
 	}
 	// Freeze the template version for every send node.
 	for _, node := range workflow.Nodes {
@@ -364,7 +366,9 @@ func (s *Store) StartCampaign(ctx context.Context, id int64) (*Campaign, error) 
 		}
 		templateID := c.TemplateID
 		var config struct {
-			TemplateID *int64 `json:"template_id"`
+			TemplateID   *int64 `json:"template_id"`
+			ABTemplateID *int64 `json:"ab_template_id"`
+			ABSplit      int    `json:"ab_split"`
 		}
 		_ = json.Unmarshal([]byte(node.ConfigJSON), &config)
 		if config.TemplateID != nil {
@@ -378,6 +382,19 @@ func (s *Store) StartCampaign(ctx context.Context, id int64) (*Campaign, error) 
 			return nil, fmt.Errorf("%w: template for node %s has no version", ErrInvalid, node.Key)
 		}
 		snapshot.TemplateVersions[node.Key] = versionID
+		if node.Type == "send_email" && config.ABTemplateID != nil && *config.ABTemplateID > 0 {
+			if *config.ABTemplateID == *templateID {
+				return nil, fmt.Errorf("%w: A/B templates must differ for node %s", ErrInvalid, node.Key)
+			}
+			if config.ABSplit < 1 || config.ABSplit > 99 {
+				return nil, fmt.Errorf("%w: A/B split must be 1..99 for node %s", ErrInvalid, node.Key)
+			}
+			var abVersionID int64
+			if err := s.DB.QueryRowContext(ctx, `SELECT id FROM template_versions WHERE template_id=? ORDER BY version DESC LIMIT 1`, *config.ABTemplateID).Scan(&abVersionID); err != nil {
+				return nil, fmt.Errorf("%w: A/B template for node %s has no version", ErrInvalid, node.Key)
+			}
+			snapshot.ABTemplateVersions[node.Key] = abVersionID
+		}
 	}
 	snapshotJSON, _ := json.Marshal(snapshot)
 	nextVersion := c.CurrentVersion + 1

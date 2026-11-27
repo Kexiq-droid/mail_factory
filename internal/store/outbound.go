@@ -25,6 +25,7 @@ type EnqueueMessage struct {
 	BodyHTML          string
 	BodyText          string
 	AttachmentsJSON   string
+	Variant           string
 	HeadersJSON       string
 	InReplyTo         string
 	ReferencesJSON    string
@@ -53,12 +54,12 @@ func (s *Store) EnqueueOutbound(ctx context.Context, msg EnqueueMessage) (int64,
 	messageID := fmt.Sprintf("<%s@mailpilot.local>", uuid.NewString())
 	res, err := s.DB.ExecContext(ctx, `INSERT INTO outbound_messages(
 		idempotency_key,campaign_id,contact_id,account_id,workflow_step_id,template_version_id,kind,to_email,from_email,
-		subject,body_html,body_text,attachments_json,headers_json,message_id,in_reply_to,references_json,status,scheduled_at)
-		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'scheduled',?)
+		subject,body_html,body_text,attachments_json,variant,headers_json,message_id,in_reply_to,references_json,status,scheduled_at)
+		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'scheduled',?)
 		ON CONFLICT(idempotency_key) DO NOTHING`,
 		msg.IdempotencyKey, msg.CampaignID, msg.ContactID, msg.AccountID, msg.WorkflowStepID, msg.TemplateVersionID,
 		msg.Kind, msg.ToEmail, msg.FromEmail, msg.Subject, msg.BodyHTML, msg.BodyText, msg.AttachmentsJSON,
-		msg.HeadersJSON, messageID, msg.InReplyTo, msg.ReferencesJSON, msg.ScheduledAt)
+		msg.Variant, msg.HeadersJSON, messageID, msg.InReplyTo, msg.ReferencesJSON, msg.ScheduledAt)
 	if err != nil {
 		return 0, "", err
 	}

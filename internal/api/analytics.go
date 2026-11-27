@@ -33,6 +33,14 @@ type accountAnalytics struct {
 	Health     *int   `json:"health"`
 }
 
+type abAnalytics struct {
+	Variant   string  `json:"variant"`
+	Sent      int     `json:"sent"`
+	Replies   int     `json:"replies"`
+	Positive  int     `json:"positive"`
+	ReplyRate float64 `json:"reply_rate"`
+}
+
 type templateAnalytics struct {
 	ID           int64  `json:"id"`
 	Name         string `json:"name"`
@@ -47,6 +55,7 @@ type analyticsData struct {
 	Campaigns []campaignAnalytics `json:"campaigns"`
 	Accounts  []accountAnalytics  `json:"accounts"`
 	Templates []templateAnalytics `json:"templates"`
+	AB        []abAnalytics       `json:"ab"`
 	AI        struct {
 		Requests         int      `json:"requests"`
 		PromptTokens     int      `json:"prompt_tokens"`
@@ -63,7 +72,7 @@ func (s *Server) analytics(ctxOrg context.Context, r *http.Request) (*analyticsD
 	}
 	fromS := p.From.UTC().Format("2006-01-02T15:04:05.000Z")
 	toS := p.To.UTC().Format("2006-01-02T15:04:05.000Z")
-	out := &analyticsData{Period: p.Name, Campaigns: []campaignAnalytics{}, Accounts: []accountAnalytics{}, Templates: []templateAnalytics{}}
+	out := &analyticsData{Period: p.Name, Campaigns: []campaignAnalytics{}, Accounts: []accountAnalytics{}, Templates: []templateAnalytics{}, AB: []abAnalytics{}}
 	out.AI.Models = []string{}
 	rows, err := s.deps.Store.DB.QueryContext(ctxOrg, `SELECT c.id,c.name,
 		(SELECT COUNT(*) FROM campaign_contacts cc WHERE cc.campaign_id=c.id),
@@ -133,6 +142,29 @@ func (s *Server) analytics(ctxOrg context.Context, r *http.Request) (*analyticsD
 		out.Templates = append(out.Templates, t)
 	}
 	_ = rows.Close()
+
+	abRows, err := s.deps.Store.DB.QueryContext(ctxOrg, `SELECT o.variant,
+		COUNT(*),
+		COUNT(DISTINCT CASE WHEN i.id IS NOT NULL THEN i.contact_id END),
+		COUNT(DISTINCT CASE WHEN rc.category IN ('interested','question','request_for_proposal','need_more_information','meeting_request') THEN i.contact_id END)
+		FROM outbound_messages o
+		LEFT JOIN inbound_messages i ON i.campaign_id=o.campaign_id AND i.contact_id=o.contact_id
+			AND i.is_auto_reply=0 AND i.is_bounce=0 AND i.received_at>=? AND i.received_at<?
+		LEFT JOIN reply_classifications rc ON rc.inbound_message_id=i.id
+		WHERE o.variant IN ('A','B') AND o.status='accepted' AND o.actual_at>=? AND o.actual_at<?
+		GROUP BY o.variant ORDER BY o.variant`, fromS, toS, fromS, toS)
+	if err == nil {
+		for abRows.Next() {
+			var item abAnalytics
+			if abRows.Scan(&item.Variant, &item.Sent, &item.Replies, &item.Positive) == nil {
+				if item.Sent > 0 {
+					item.ReplyRate = float64(item.Replies) / float64(item.Sent) * 100
+				}
+				out.AB = append(out.AB, item)
+			}
+		}
+		_ = abRows.Close()
+	}
 
 	var promptTokens, completionTokens int
 	_ = s.deps.Store.QueryRow(ctxOrg, `SELECT COUNT(*),COALESCE(SUM(prompt_tokens),0),COALESCE(SUM(completion_tokens),0),COALESCE(SUM(cost_usd),0)

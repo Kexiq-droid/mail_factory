@@ -21,7 +21,7 @@ import (
 //go:embed migrations/*.sql
 var migrationFS embed.FS
 
-const schemaVersion = 3
+const schemaVersion = 4
 
 type DB struct {
 	*sql.DB
