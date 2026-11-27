@@ -131,4 +131,4 @@ See `docs/KNOWN_ISSUES.md`. Gmail OAuth is implemented and mock-tested but not l
 3. Run user-approved live SMTP/IMAP smoke tests (P0); local TLS integration tests exist.
 4. Run a long-running soak memory test at 100k (P0); analytics query is measured at 425ms.
 5. Execute macOS build on a Mac runner; sign/notarize if credentials are available.
-6. Add a hosted unsubscribe service with rate limiting and AI batch approval/auto-approval policy.
+6. Evaluate a hosted unsubscribe/tracking service and add an AI auto-approval policy.
