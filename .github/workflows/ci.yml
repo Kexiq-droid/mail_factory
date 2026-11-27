@@ -1,0 +1,99 @@
+name: MailPilot CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Go test
+        run: go test ./...
+      - name: Go vet
+        run: go vet ./...
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Frontend dependencies
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+      - name: Frontend lint
+        working-directory: frontend
+        run: npm run lint
+      - name: Frontend unit tests
+        working-directory: frontend
+        run: npm run test
+      - name: Frontend build
+        working-directory: frontend
+        run: npm run build
+
+  windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+      - name: Build portable Windows app
+        shell: pwsh
+        run: ./scripts/build.ps1 -Version "0.1.0-ci" -SkipInstaller
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: MailPilot-windows-x64
+          path: |
+            dist/MailPilot-0.1.0-ci-windows-x64-portable.zip
+            dist/MailPilot-0.1.0-ci-windows-x64-portable.zip.sha256
+
+  macos:
+    needs: test
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+      - name: Build macOS bundles
+        run: |
+          chmod +x scripts/build-macos.sh
+          VERSION=0.1.0-ci ./scripts/build-macos.sh
+      - name: Upload macOS artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: MailPilot-macos
+          path: dist/*.zip
+
+  # Signing/notarization is intentionally not configured. Set repository
+  # secrets and a dedicated release workflow only after certificates exist.
