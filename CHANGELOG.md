@@ -29,6 +29,7 @@ All notable changes to this local build.
 - In-app, Telegram and email notification channels.
 - Manual/scheduled backups with secret stripping and staged restore.
 - Windows GUI build, icon, manifest, portable zip; macOS build scripts and CI.
+- Isolated `--demo` mode with idempotent synthetic contacts/template/workflow/campaign seed.
 - Documentation suite and Playwright smoke test.
 
 ### Performance/fixes during development

@@ -21,6 +21,10 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 - SSE events, browser presence heartbeat, automatic safe pause after all tabs close, explicit resume.
 - Windows resource icon/manifest, hidden-console production build.
 
+### Demo
+
+- `--demo` uses a separate data directory and seeds three contacts, one company, one template, one workflow and a draft campaign. Contacts have no consent and no account is connected; seeding is idempotent.
+
 ### CRM
 
 - Contact/company CRUD, statuses, tags, custom fields, permissions, saved views API.
@@ -89,6 +93,7 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 | Local TLS SMTP send test | pass |
 | Google OAuth mock flow | pass (PKCE/state, exchange, refresh, callback, account creation) |
 | IMAP TLS integration | pass (TLS connect, LOGIN, SELECT, LIST, UID SEARCH + BODY[] fetch) |
+| Demo seeding | pass: three contacts/one company/one template/one campaign; second seed is idempotent |
 | Template attachments | pass: upload/list/delete, blocked executable, version snapshot, fake-sender MIME delivery |
 | A/B split | pass: deterministic distribution test (1000 contacts, 50/50 within bounds) |
 | Real SMTP/IMAP provider test | not performed (no credentials; policy) |
@@ -100,8 +105,8 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 Final Windows artifacts at verification time:
 
 ```
-portable zip : 04c254d16e3ae15896b5cc0849c18213842d114b5d5d10652eb9e4f3cd87d4ad
-MailPilot.exe: dad97caa50881ca7dc97c6ffe247a0bf1de004e90843827aba6c3431af27c316
+portable zip : 58940228b228295ae604620ea47c0ba77ba28f2cf17438479bc9fca235176b0f
+MailPilot.exe: 4eaa4e16c20d0d18ab82860369a7d827fecd6f9ba6a660d6b86d7cb9ee675426
 ```
 
 Hashes change whenever the frontend bundle or Go code changes; always use the current `dist/*.sha256` file, not this snapshot, for distribution.

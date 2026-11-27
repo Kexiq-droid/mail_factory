@@ -25,7 +25,7 @@ Priority ordering is by user safety and release readiness, not by UI polish.
 16. Segment builder and saved-view management UI.
 17. Company custom-field editor and richer company history.
 18. Campaign wizard test-send, start/end scheduling, custom exceptions/holidays.
-19. Demo mode with isolated seeded DB and mocked sender; no mixing with real data.
+19. Demo mode now has an isolated seeded DB; optional mocked sender for delivery rehearsal remains.
 20. Public API/auth design for commercialization (not now).
 
 ## P2 — UX/architecture

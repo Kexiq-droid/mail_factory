@@ -46,7 +46,7 @@ This file is deliberately blunt. Items are not hidden behind “future enhanceme
 ## Low
 
 33. App icon assets are generated; Windows icon embedding is committed as `.syso`. macOS `.icns` is generated but bundle build uses `iconutil` when available.
-34. Demo mode only isolates the data directory; it does not seed mock campaigns or mock sending.
+34. Demo mode seeds a separate synthetic dataset and has no mocked sender; it is for UI evaluation, not delivery rehearsal.
 35. Frontend uses a few native `confirm` dialogs; visual design is inconsistent there.
 36. No auto-update mechanism.
 37. No crash reporting/telemetry (intentional).

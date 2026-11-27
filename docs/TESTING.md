@@ -38,6 +38,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.0-dev
 | Google OAuth | `internal/oauth/oauth_test.go`, `internal/store/oauth_test.go`, `internal/api/server_test.go` | PKCE/state, token exchange/refresh/userinfo, encrypted refresh, one-time state, full start→callback→account creation flow against a local fake provider |
 | IMAP TLS | `internal/imapsync/client_test.go`, `client_fetch_test.go` | TLS connect, LOGIN, SELECT/UIDVALIDITY, LIST, UID SEARCH + BODY[] fetch against a local TLS IMAP fake |
 | Backup | `internal/backup/service_test.go` | zip archive, DB snapshot, encrypted secret removed, attachment directory |
+| Demo seed | `internal/demo/seed_test.go` | idempotent synthetic dataset; contacts have no consent |
 | A/B split | `internal/engine/variant_test.go` | deterministic variant, 50/50 bounds, split clamping |
 | Load import | `internal/importer/load_test.go` | opt-in 10k contacts / 500 companies; parse/import/list/FTS timings |
 | Load events | `internal/store/load_events_test.go` | opt-in 100k outbound messages + 100k delivery events; insert/count timings |

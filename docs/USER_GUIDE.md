@@ -1,5 +1,9 @@
 # User Guide
 
+## Demo mode
+
+Run `MailPilot.exe --demo` (or `./MailPilot.app/Contents/MacOS/MailPilot --demo`) to use a separate **MailPilot Demo** data directory and seed a small synthetic dataset: three contacts, one company, one template, one workflow and one draft campaign. Demo contacts have no consent and no email account is connected, so nothing can be sent. Existing demo data is not overwritten. The top bar shows a **демо** badge. Never use demo addresses for real outreach.
+
 ## First launch
 
 1. Double-click `MailPilot.exe` (Windows) or `MailPilot.app` (macOS).

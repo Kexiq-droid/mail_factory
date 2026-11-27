@@ -96,7 +96,7 @@ The working name is not part of the architecture. User-visible branding is isola
 - No cloud sync, licensing server, payments, multi-user mode or public API.
 - No external infrastructure may be deployed by the agent.
 - Outbound attachments are supported for campaign templates and compose/reply via the template attachment library.
-- No fake email provider support. Adapters that could not be tested are marked as unverified.
+- Demo mode is isolated and seeded; no fake email provider support. Adapters that could not be tested are marked as unverified.
 - No tracking pixels/redirects. The optional tracking schema exists, but the UI does not simulate data without an external HTTPS service.
 - A/B testing is available on campaign send nodes: deterministic hash split, two frozen template versions, 1–99% share, variant-level analytics.
 
