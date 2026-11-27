@@ -155,7 +155,7 @@ Without the public URL no header is added; the campaign screen shows a warning. 
 
 ## Tracking
 
-Tracking is off by default. To enable it, configure the same public HTTPS tunnel as for unsubscribe, set **Настройки → Отправка → Tracking** and a public URL. Campaign HTML then gets a 1×1 pixel and redirect links. Analytics shows opens/clicks. Bot requests are counted separately in the database; there is no guaranteed human-only number. If tracking is disabled, no pixel or redirect is added.
+Tracking is off by default. To enable it, configure the same public HTTPS tunnel as for unsubscribe, set **Настройки → Отправка → Tracking** and a public URL. Campaign HTML then gets a 1×1 pixel and redirect links. Analytics shows human opens/clicks plus bot totals. Bot classification is heuristic, so human numbers are not guaranteed. If tracking is disabled, no pixel or redirect is added.
 
 ## Backup and restore
 

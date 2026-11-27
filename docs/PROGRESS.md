@@ -65,7 +65,7 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 - AI providers (OpenAI-compatible), prompts, knowledge base, generation, usage/cost, limits, encrypted keys, prompt-injection guard.
 - AI campaign node: per-contact draft generation, single and batch approval, campaign detail review UI, approved-draft send path.
 - Public unsubscribe: capability tokens, `/u/{token}` confirmation page, global suppression, pending cancellation and List-Unsubscribe headers (requires HTTPS tunnel).
-- Optional tracking: opt-in pixel/click tokens, rewritten links, bot flag, analytics totals (disabled by default).
+- Optional tracking: opt-in pixel/click tokens, rewritten links, human/bot-separated analytics totals (disabled by default).
 - Dashboard and analytics endpoints from real data; CSV/XLSX export.
 - Scheduler month view and manual tasks.
 - In-app notifications, Telegram/email channels, dispatcher.
@@ -102,7 +102,7 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 | A/B split | pass: deterministic distribution test (1000 contacts, 50/50 within bounds) |
 | AI draft flow | pass: generation → manual approval → queued send → used |
 | Unsubscribe | pass: public page, one-time token, suppression, List-Unsubscribe headers |
-| Tracking | pass: pixel, 302 redirect, event rows, HTML injection; per-campaign opens/clicks; disabled by default |
+| Tracking | pass: pixel, 302 redirect, event rows, HTML injection; human/bot metrics; disabled by default |
 | Rate limiter | pass: fixed window and reset; public endpoints keyed by token |
 | Real SMTP/IMAP provider test | not performed (no credentials; policy) |
 | macOS build | cross-compiled arm64/amd64 only; not executed or signed |
@@ -115,8 +115,8 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 Final Windows artifacts at verification time:
 
 ```
-portable zip : ceaff2111a6b447c276de112b3c5f5dc3fbf4ba38260ccab3a82fc9ac048ed1f
-MailPilot.exe: cc5ba8167537baea2cac3e58e1cc318b769c124e921d2004086f06dd07e3b373
+portable zip : 70a986f6e9daf59128bff156e15b7a93a4406663768b856bf7442680cc388049
+MailPilot.exe: 5cef52b94dacf2ae951f99993b0510eadccd0d5b0a04e506cbe7e0a1609096ed
 ```
 
 Hashes change whenever the frontend bundle or Go code changes; always use the current `dist/*.sha256` file, not this snapshot, for distribution.

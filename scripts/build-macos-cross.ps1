@@ -6,6 +6,14 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
+$go = "go"
+if (-not (Get-Command $go -ErrorAction SilentlyContinue) -and (Test-Path ".tools\go\bin\go.exe")) {
+    $go = (Resolve-Path ".tools\go\bin\go.exe").Path
+}
+if (-not (Get-Command $go -ErrorAction SilentlyContinue) -and -not (Test-Path $go)) {
+    throw "Go is required to build the macOS app"
+}
+
 $npm = "npm.cmd"
 if (-not (Get-Command $npm -ErrorAction SilentlyContinue) -and (Test-Path "D:\Programs\npm.cmd")) {
     $npm = "D:\Programs\npm.cmd"
@@ -34,7 +42,7 @@ try {
         $env:GOARCH = $arch
         $env:CGO_ENABLED = "0"
         $binary = "dist\MailPilot-$arch"
-        go build -trimpath -buildvcs=false -ldflags $ldflags -o $binary ./cmd/mailpilot
+        & $go build -trimpath -buildvcs=false -ldflags $ldflags -o $binary ./cmd/mailpilot
         if ($LASTEXITCODE -ne 0) { throw "darwin/$arch build failed" }
         $app = "dist\MailPilot-$arch.app"
         if (Test-Path $app) { Remove-Item -Recurse -Force $app }
