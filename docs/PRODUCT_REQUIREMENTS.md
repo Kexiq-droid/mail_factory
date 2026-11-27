@@ -97,7 +97,7 @@ The working name is not part of the architecture. User-visible branding is isola
 - No external infrastructure may be deployed by the agent.
 - Outbound attachments are supported for campaign templates and compose/reply via the template attachment library.
 - Demo mode is isolated and seeded; no fake email provider support. Adapters that could not be tested are marked as unverified.
-- No tracking pixels/redirects. The optional tracking schema exists, but the UI does not simulate data without an external HTTPS service.
+- Optional open/click tracking is implemented with explicit opt-in, public HTTPS base URL, capability tokens and no fake data when disabled.
 - One-click unsubscribe uses 32-byte capability tokens and /u/{token}; it requires a user-provided HTTPS tunnel.
 - A/B testing is available on campaign send nodes: deterministic hash split, two frozen template versions, 1–99% share, variant-level analytics.
 

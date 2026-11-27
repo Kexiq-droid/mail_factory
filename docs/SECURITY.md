@@ -90,6 +90,14 @@ A compromised OS account is outside the achievable boundary: any same-user malwa
 - The app does not expose itself publicly. A user-provided HTTPS reverse proxy/tunnel is required; without one, no header is added.
 - No tracking pixels or click redirects are added.
 
+## Tracking
+
+- Disabled by default; requires explicit `tracking.enabled=true` and a public HTTPS URL.
+- Open/click tokens are 24-byte capability values; click targets are restricted to http/https and stored server-side.
+- No open/click records are created when tracking is disabled.
+- Bot user agents are stored with `is_probably_bot`; they are not silently discarded.
+- Tracking is privacy-sensitive; enable it only with a lawful basis and clear notice.
+
 ## CSV/Excel and formula injection
 
 - Import reads values, never executes formulas.

@@ -170,7 +170,16 @@ The callback is a browser navigation, so it does not carry the CSRF header. It i
 | GET | `/u/{token}` | public confirmation page (no session) |
 | POST | `/u/{token}` | apply opt-out, add global suppression, stop pending campaign messages |
 
-The endpoint is a 32-byte capability URL and is exempt from the session/Host check only for `/u/`. It must be exposed through an HTTPS reverse proxy/tunnel. `List-Unsubscribe` headers point to it when `unsubscribe.public_base_url` is configured.
+The endpoint is a 32-byte capability URL and is exempt from the session/Host check only for `/u/` and `/t/`. It must be exposed through an HTTPS reverse proxy/tunnel. `List-Unsubscribe` headers point to it when `unsubscribe.public_base_url` is configured.
+
+## Tracking
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/t/o/{token}` | 1x1 GIF open pixel; records an event |
+| GET | `/t/c/{token}` | records a click and redirects to the stored http/https target |
+
+Tracking is disabled by default. It requires `tracking.enabled=true` and `tracking.public_base_url`; campaign HTML gets a pixel and rewritten links. Bot user agents are flagged, not silently filtered.
 
 ## SSE events
 
