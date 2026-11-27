@@ -11,7 +11,7 @@ This file is deliberately blunt. Items are not hidden behind “future enhanceme
 5. **Windows build is unsigned.** SmartScreen warning is expected.
 6. **Compose/reply attachments come from the template library only.** Arbitrary attach-at-send upload is not implemented, and files are not antivirus-scanned.
 7. **AI campaign node requires manual approval.** It generates a per-contact draft; there is no auto-approval mode and no batch approval UI.
-8. **Public unsubscribe link service is absent.** Campaigns legally requiring a working unsubscribe URL must not be launched. Opt-out by reply is supported.
+8. **Public unsubscribe requires an external HTTPS tunnel.** The app implements capability links, /u/{token}, suppression and List-Unsubscribe headers, but does not host public HTTPS itself.
 9. **Tracking module is absent.** No open/click data is fabricated; schema only.
 
 ## High

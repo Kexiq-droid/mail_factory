@@ -62,7 +62,7 @@ Status legend: ✅ done and verified, 🟡 implemented but not fully verified, �
 - ✅ Campaign version and template version snapshot.
 - 🟡 Campaign wizard test-send/segment builder; A/B guardrails.
 - ✅ AI draft node with approval gate; ⬜ batch approval and advanced conditions.
-- ⬜ Full unsubscribe HTTPS service.
+- ✅ Token-based unsubscribe endpoint and headers; ⬜ hosted HTTPS service.
 
 ## Phase 5 — Deliverability
 

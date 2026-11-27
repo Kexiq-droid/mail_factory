@@ -25,6 +25,7 @@ All notable changes to this local build.
 - Deliverability DNS checks and explainable Account Health Score.
 - AI provider manager, prompt library, knowledge base, encrypted keys, usage/cost.
 - AI campaign draft node with mandatory per-contact approval and approved-draft send.
+- Token-based public unsubscribe page, global suppression and List-Unsubscribe headers.
 - Dashboard, analytics, CSV/XLSX export.
 - Scheduler with manual tasks.
 - In-app, Telegram and email notification channels.

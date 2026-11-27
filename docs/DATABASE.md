@@ -53,6 +53,7 @@ SQLite 3 (WAL) via `modernc.org/sqlite` (no CGO). The schema is embedded and app
 - `0003_attachments.sql` — `template_attachments.template_version_id` and `sha256`; attachment rows are copied when a new template version is created.
 - `0004_ab.sql` — `outbound_messages.variant` and an index for A/B analytics.
 - `0005_ai_drafts.sql` — per-contact AI drafts with approval status and generation reference.
+- `0006_unsubscribe.sql` — capability tokens for public one-click unsubscribe.
 - To evolve: add `000N_description.sql`, update the schema version constant and `docs/DATABASE.md`, run `go test ./...` and start once against a copy of a real data directory.
 
 ## Backup and restore

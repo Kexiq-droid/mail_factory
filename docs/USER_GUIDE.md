@@ -144,6 +144,15 @@ In a **send email** node choose **Шаблон A**, a different **A/B шабло
 - Analytics: campaigns, accounts, templates, AI, reply rate, response time.
 - Export CSV or XLSX.
 
+## Unsubscribe link
+
+1. Expose the local app through an HTTPS reverse proxy or tunnel (for example a Cloudflare Tunnel) at a stable hostname.
+2. In **Настройки → Отправка** set **Публичный URL отписки**, e.g. `https://mail.company.ru`.
+3. Campaign emails then include `List-Unsubscribe` and `List-Unsubscribe-Post`.
+4. The recipient opens `/u/<token>` and confirms; the address is added to the global suppression list and pending campaign messages are cancelled.
+
+Without the public URL no header is added; the campaign screen shows a warning. The app itself never listens on a public interface.
+
 ## Backup and restore
 
 1. **Настройки → Резервные копии → Создать копию**.

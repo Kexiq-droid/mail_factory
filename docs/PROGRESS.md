@@ -64,6 +64,7 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 - Explainable Account Health Score and snapshots.
 - AI providers (OpenAI-compatible), prompts, knowledge base, generation, usage/cost, limits, encrypted keys, prompt-injection guard.
 - AI campaign node: per-contact draft generation, approval gate, campaign detail review UI, approved-draft send path.
+- Public unsubscribe: capability tokens, `/u/{token}` confirmation page, global suppression, pending cancellation and List-Unsubscribe headers (requires HTTPS tunnel).
 - Dashboard and analytics endpoints from real data; CSV/XLSX export.
 - Scheduler month view and manual tasks.
 - In-app notifications, Telegram/email channels, dispatcher.
@@ -98,6 +99,7 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 | Template attachments | pass: upload/list/delete, blocked executable, version snapshot, fake-sender MIME delivery |
 | A/B split | pass: deterministic distribution test (1000 contacts, 50/50 within bounds) |
 | AI draft flow | pass: generation → manual approval → queued send → used |
+| Unsubscribe | pass: public page, one-time token, suppression, List-Unsubscribe headers |
 | Real SMTP/IMAP provider test | not performed (no credentials; policy) |
 | macOS build | not performed (Windows host) |
 | Code signing/notarization | not performed (no certificates) |
@@ -107,8 +109,8 @@ Phase 8 (release preparation) is in progress. Foundation, CRM, email core (inclu
 Final Windows artifacts at verification time:
 
 ```
-portable zip : 331e39ed13c10d299d58f6791290223b2b0f2c05a675239f90ab6140ad702e2b
-MailPilot.exe: 9c8bb5dff4246a3348d9bae049dda90eb6fae2cc38425c893204c67f456f8a5a
+portable zip : ccd5f4712bcbb21bca0e667e980ee9320b160b93b8e2414379e93cf9687d8dbf
+MailPilot.exe: 20a344d0a5c199942737320fb3cda7f93fa2b0584de10ac2fc6c193592fb5f0e
 ```
 
 Hashes change whenever the frontend bundle or Go code changes; always use the current `dist/*.sha256` file, not this snapshot, for distribution.
@@ -116,7 +118,7 @@ Hashes change whenever the frontend bundle or Go code changes; always use the cu
 
 ## Current known limitations
 
-See `docs/KNOWN_ISSUES.md`. Gmail OAuth is implemented and mock-tested but not live-verified; Google app verification/Gmail API minimal scopes, live providers/IMAP, public unsubscribe link, tracking, macOS signing, analytics-query latency and long-running memory proof remain.
+See `docs/KNOWN_ISSUES.md`. Gmail OAuth is implemented and mock-tested but not live-verified; Google app verification/Gmail API minimal scopes, live providers/IMAP, hosted unsubscribe tunnel, tracking, macOS signing, analytics-query latency and long-running memory proof remain.
 
 ## Next concrete action
 
@@ -125,4 +127,4 @@ See `docs/KNOWN_ISSUES.md`. Gmail OAuth is implemented and mock-tested but not l
 3. Run user-approved live SMTP/IMAP smoke tests (P0); local TLS integration tests exist.
 4. Run analytics-query latency and long-running memory measurements on the 100k dataset (P0); raw insert/count is measured.
 5. Execute macOS build on a Mac runner; sign/notarize if credentials are available.
-6. Implement the public unsubscribe mechanism and AI batch approval/auto-approval policy.
+6. Add a hosted unsubscribe service with rate limiting and AI batch approval/auto-approval policy.

@@ -81,6 +81,15 @@ A compromised OS account is outside the achievable boundary: any same-user malwa
 - Deleting an attachment is refused while an outbound message using it is pending/scheduled/deferred/sending.
 - Files are referenced by template version, so a running campaign keeps the attachments frozen at launch.
 
+## Public unsubscribe
+
+- Each campaign message gets a 32-byte random capability token; no email address is exposed in the URL.
+- `/u/{token}` is the only path exempt from the loopback Host check; it has no session and no API access. Tokens are one-time, idempotent and rate-limited only by entropy.
+- POST applies a global suppression, withdraws contact permission and cancels pending campaign messages.
+- Header injection is prevented; the URL uses only the configured HTTPS base.
+- The app does not expose itself publicly. A user-provided HTTPS reverse proxy/tunnel is required; without one, no header is added.
+- No tracking pixels or click redirects are added.
+
 ## CSV/Excel and formula injection
 
 - Import reads values, never executes formulas.

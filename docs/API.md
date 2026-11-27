@@ -163,6 +163,15 @@ The callback is a browser navigation, so it does not carry the CSRF header. It i
 | DELETE | `/backups/{id}` | delete |
 | GET | `/backups/{id}/download` | download zip |
 
+## Public unsubscribe
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/u/{token}` | public confirmation page (no session) |
+| POST | `/u/{token}` | apply opt-out, add global suppression, stop pending campaign messages |
+
+The endpoint is a 32-byte capability URL and is exempt from the session/Host check only for `/u/`. It must be exposed through an HTTPS reverse proxy/tunnel. `List-Unsubscribe` headers point to it when `unsubscribe.public_base_url` is configured.
+
 ## SSE events
 
 Event names: `contacts`, `companies`, `accounts`, `templates`, `campaigns`, `queue`, `notifications`, `presence`, `meta`, `suppression`, `settings`, `mail`, `backup`. Data is a small JSON payload; clients invalidate queries rather than relying on the payload for state.

@@ -12,7 +12,7 @@ Priority ordering is by user safety and release readiness, not by UI polish.
 6. **Arbitrary compose/reply uploads** and optional antivirus/attachment-retention policy; template-library picking is implemented.
 7. **A/B experiment guardrails** (minimum sample, automatic winner warning, per-campaign variant detail); basic deterministic A/B is implemented.
 8. **AI draft batch approval and auto-approval policy**; single-contact generation/approval is implemented.
-9. **Public unsubscribe HTTPS service** or provider unsubscribe mechanism; do not launch campaigns legally requiring a link until then.
+9. **Hosted HTTPS unsubscribe service and abuse/rate-limit controls**; capability tokens and headers exist, but the user must provide the tunnel.
 
 ## P1 — important completeness
 
