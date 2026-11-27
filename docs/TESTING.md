@@ -78,7 +78,7 @@ The test creates 10,000 contacts and 500 companies in a temporary database. It i
 
 - Live Google OAuth, Yandex/Mail.ru SMTP/IMAP with real credentials (policy: no real commercial email or paid external calls).
 - Live Telegram bot or paid AI provider.
-- 10,000-contact / 100,000-event load and memory ceilings.
+- 100,000-event analytics/queue and long-running memory ceilings; the 10k import/list/FTS measurement is below.
 - macOS app bundle, signing and notarization.
 - Windows Authenticode signing.
 - External HTTPS tracking service.

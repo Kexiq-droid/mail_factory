@@ -93,7 +93,8 @@ CI does not deploy external infrastructure. Secrets for signing are optional and
 - [ ] macOS Intel and Apple Silicon builds start on clean machines.
 - [ ] Code signing/notarization performed and verified.
 - [ ] Live SMTP/IMAP provider tests approved and documented.
-- [ ] 10k contacts / 100k events load test documented.
+- [x] 10k contact import/list/FTS measurement recorded.
+- [ ] 100k event queue/analytics load test documented.
 - [ ] No high-severity security findings.
 - [ ] `PROGRESS.md` and `KNOWN_ISSUES.md` updated.
 - [ ] Release notes and checksums published.
