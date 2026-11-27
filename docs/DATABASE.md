@@ -51,6 +51,7 @@ SQLite 3 (WAL) via `modernc.org/sqlite` (no CGO). The schema is embedded and app
 - `0001_init.sql` — full initial schema, seed statuses/settings, FTS triggers.
 - `0002_oauth.sql` — `oauth_clients` (encrypted Google client secret) and `oauth_states.payload_json` for the desktop OAuth flow.
 - `0003_attachments.sql` — `template_attachments.template_version_id` and `sha256`; attachment rows are copied when a new template version is created.
+- `0004_ab.sql` — `outbound_messages.variant` and an index for A/B analytics.
 - To evolve: add `000N_description.sql`, update the schema version constant and `docs/DATABASE.md`, run `go test ./...` and start once against a copy of a real data directory.
 
 ## Backup and restore

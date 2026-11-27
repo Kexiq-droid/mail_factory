@@ -83,6 +83,10 @@ Before starting, the app checks contacts, accounts, workflow validity and freeze
 
 Controls: start, pause, resume, cancel, duplicate, archive. Pausing preserves pending queue entries; cancel and reply stop them.
 
+### A/B testing
+
+In a **send email** node choose **Шаблон A**, a different **A/B шаблон B**, and the share of A (1–99%). Both template versions are frozen when the campaign starts. Assignment is deterministic per campaign/contact/node, so a contact never flips variants. Analytics shows sent/replies/positive/reply-rate per variant. The app does not declare a winner automatically; treat small samples as inconclusive.
+
 ### Workflow builder
 
 - Drag nodes onto the canvas, connect right handle to left handle.

@@ -98,7 +98,7 @@ The working name is not part of the architecture. User-visible branding is isola
 - Outbound attachments are supported for campaign templates; compose/reply attachment picker is still pending.
 - No fake email provider support. Adapters that could not be tested are marked as unverified.
 - No tracking pixels/redirects. The optional tracking schema exists, but the UI does not simulate data without an external HTTPS service.
-- No A/B testing UI or distribution engine yet.
+- A/B testing is available on campaign send nodes: deterministic hash split, two frozen template versions, 1–99% share, variant-level analytics.
 
 ## Acceptance criteria status
 
@@ -115,6 +115,7 @@ The working name is not part of the architecture. User-visible branding is isola
 | Inbound sync | Implemented; IMAP server integration not executed |
 | Templates/variables | Implemented and tested |
 | Template attachments | Implemented, version-frozen, API/engine tested; compose/reply attach pending |
+| A/B testing | Implemented for send nodes; deterministic split + variant analytics |
 | Campaigns/workflows | Implemented and engine-tested |
 | Queue survives shutdown | SQLite queue; restart recovery path implemented |
 | DeliveryUnknown no auto-retry | Implemented and engine-tested behavior path |

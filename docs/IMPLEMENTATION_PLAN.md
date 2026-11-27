@@ -58,8 +58,9 @@ Status legend: ✅ done and verified, 🟡 implemented but not fully verified, �
 - ✅ DeliveryUnknown manual resolution.
 - ✅ Reply stops sequence.
 - ✅ React Flow workflow builder + server graph validation.
+- ✅ A/B template selection on send nodes with deterministic split and variant analytics.
 - ✅ Campaign version and template version snapshot.
-- 🟡 Campaign wizard test-send/segment builder; A/B.
+- 🟡 Campaign wizard test-send/segment builder; A/B guardrails.
 - ⬜ AI node execution inside campaign, advanced conditions.
 - ⬜ Full unsubscribe HTTPS service.
 

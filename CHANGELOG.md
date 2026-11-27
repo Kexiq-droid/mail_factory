@@ -19,6 +19,7 @@ All notable changes to this local build.
 - Template editor with variables, versions, preview and missing-variable blocking.
 - Version-frozen template attachments with upload/list/delete UI, size/type limits and campaign MIME delivery.
 - Persistent campaign queue with idempotency, leases, limits, work windows and DeliveryUnknown handling.
+- A/B testing on send nodes with deterministic split, frozen template versions and variant analytics.
 - React Flow workflow editor with acyclic validation.
 - Deliverability DNS checks and explainable Account Health Score.
 - AI provider manager, prompt library, knowledge base, encrypted keys, usage/cost.
