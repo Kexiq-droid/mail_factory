@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Kexiq-droid/mail_factory/releases/latest"><img alt="Latest release" src="https://img.shields.io/badge/download-latest%20release-D34C25?style=flat-square"></a>
+  <a href="https://github.com/Kexiq-droid/mail_factory/releases/tag/v0.2.0-rc.1"><img alt="Latest release" src="https://img.shields.io/badge/download-latest%20release-D34C25?style=flat-square"></a>
   <img alt="Status" src="https://img.shields.io/badge/status-LOCAL%20RC-D34C25?style=flat-square">
   <img alt="Go" src="https://img.shields.io/badge/Go-1.27-00ADD8?style=flat-square&logo=go&logoColor=white">
   <img alt="React" src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=111111">
@@ -195,7 +195,7 @@ The browser never talks to a public MailPilot server. The Go process listens onl
 
 ### Windows (recommended)
 
-1. Download the latest [portable ZIP](https://github.com/Kexiq-droid/mail_factory/releases/latest).
+1. Download the latest [portable ZIP](https://github.com/Kexiq-droid/mail_factory/releases/tag/v0.2.0-rc.1).
 2. Extract it to a normal folder — do not run `MailPilot.exe` from inside the ZIP.
 3. Launch `MailPilot.exe`. The app starts a local server and opens your browser.
 4. Complete the short personal tutorial: company → first mailbox → base import → first campaign.
@@ -370,6 +370,6 @@ For commercial licensing, partnerships, or security reports: **hello@2alexs.ru**
 - Первый запуск проводит по шагам: компания → первая почта → база → кампания.
 - Статус: **LOCAL_RC_READY**, не production. Ограничения: [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
 - Лицензия: **бесплатно для личного использования**; коммерческое использование — только по письменному согласованию: **[hello@2alexs.ru](mailto:hello@2alexs.ru?subject=MailPilot%20commercial%20license)**.
-- Скачать: [последний релиз](https://github.com/Kexiq-droid/mail_factory/releases/latest).
+- Скачать: [последний релиз](https://github.com/Kexiq-droid/mail_factory/releases/tag/v0.2.0-rc.1).
 
 <p align="center"><sub>Made for people who prefer their outreach data on their own disk.</sub></p>
