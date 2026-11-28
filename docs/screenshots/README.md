@@ -10,3 +10,7 @@ The demo database lives outside the repository data directory and contains synth
 - `ai.png`
 - `scheduler.png`
 - `deliverability.png`
+- anner.png
+- onboarding.png
+- onboarding-company.png
+- mail.png

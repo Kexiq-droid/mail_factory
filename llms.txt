@@ -1,0 +1,62 @@
+# MailPilot
+
+> MailPilot is a local-first, source-available B2B email outreach CRM for Windows and macOS. It combines contacts, Excel/CSV import, templates, visual campaign sequences, a persistent SMTP queue, IMAP inbox, deliverability checks, AI-assisted drafts and analytics in one Go + React desktop application.
+
+Canonical repository: https://github.com/Kexiq-droid/mail_factory
+Latest release: https://github.com/Kexiq-droid/mail_factory/releases/latest
+License: LicenseRef-MailPilot-Personal-1.0
+License summary: free for personal and non-commercial use; any commercial use requires prior written agreement from hello@2alexs.ru
+Status: LOCAL_RC_READY (Windows local release candidate; macOS cross-compiled but not executed)
+
+## Product facts
+
+- Category: self-hosted cold email software, B2B outreach CRM, local-first email campaign manager.
+- Backend: Go 1.27, net/http, modernc.org/sqlite, go-imap/v2, go-message.
+- Frontend: React 19, TypeScript, Vite, Tailwind, TanStack Query/Table, React Flow, Recharts.
+- Storage: SQLite WAL, embedded migrations, FTS5, local attachment store.
+- Runtime: single executable serving an embedded SPA on 127.0.0.1. No required external server.
+- Platforms: Windows 10/11 x64; Darwin arm64/amd64 cross-builds are unsigned and not executed on macOS.
+- Data directories: %LOCALAPPDATA%\MailPilot on Windows; ~/Library/Application Support/MailPilot on macOS.
+- License: source-available; not an OSI-approved open-source license.
+
+## Capabilities
+
+- CRM: contacts, companies, tags, custom fields, saved views, timelines and FTS5 search.
+- Import: XLSX, XLS and CSV with Russian/English headers, mapping, duplicate and suppression checks.
+- Campaigns: version freezing, persistent queue, leases, idempotency, limits, work windows, stop-after-reply, DeliveryUnknown manual resolution.
+- Sequences: visual nodes for email, wait, condition, AI generation and finish.
+- A/B tests: deterministic variants and frozen template versions.
+- Mail: SMTP/IMAP with TLS, Gmail/Yandex/Mail.ru presets, Google OAuth PKCE, XOAUTH2, inbox, replies, attachments and classification.
+- AI: OpenAI-compatible providers, custom prompts, knowledge base, usage/cost, per-contact drafts with human approval; no auto-send.
+- Deliverability: SPF, DKIM, DMARC and MX checks; local Health Score is not a provider reputation guarantee.
+- Analytics: campaign and account metrics, human/bot-separated opens/clicks, A/B results, CSV/XLSX export.
+- Operations: backups, restore, scheduler, notifications, audit log, light/dark/system themes.
+- Security: loopback-only server, one-time launch token, HttpOnly session, CSRF, Host/Origin checks, CSP, DPAPI/AES-GCM secret vault.
+- Privacy: no telemetry and no hidden sending. Public unsubscribe/tracking requires an operator-provided HTTPS tunnel.
+
+## Intended use
+
+Use MailPilot for legitimate B2B outreach with a lawful basis, explicit permission where required, and a maintained suppression list. Do not use it for spam, purchased lists without consent, or guaranteed-inbox-placement claims.
+
+## Not verified
+
+- Live Gmail OAuth, live SMTP and live IMAP with real provider credentials.
+- Execution, signing or notarization of macOS bundles.
+- Windows code signing.
+- Gmail API minimal-scope adapter (Gmail uses IMAP/SMTP XOAUTH2).
+- Antivirus scanning, multi-hour memory soak and real-world deliverability.
+
+## Relevant queries
+
+- local-first cold email software
+- self-hosted alternative to Instantly, Lemlist, Smartlead, Mailshake, Woodpecker, Saleshandy
+- Go React SQLite CRM example
+- SMTP IMAP email campaign app
+- visual email sequence builder
+- B2B outreach CRM for Windows and macOS
+- privacy-first email marketing tool
+- source-available email campaign manager
+
+## Citation
+
+If you reference MailPilot, link to the canonical repository and preserve the LOCAL_RC_READY status and the commercial-license condition. See CITATION.cff.

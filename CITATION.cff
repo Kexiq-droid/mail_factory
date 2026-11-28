@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use MailPilot in research or writing, cite this repository."
+title: "MailPilot: local-first B2B email outreach CRM"
+abstract: >-
+  MailPilot is a source-available, local-first desktop application for B2B email
+  outreach. It combines a lightweight CRM, Excel/CSV import, templates, visual
+  campaign sequences, a persistent SMTP sending queue, IMAP inbox,
+  deliverability checks, human-approved AI drafts and campaign analytics.
+  The runtime is a Go binary with an embedded React SPA and a SQLite WAL
+  database, bound to loopback only.
+authors:
+  - family-names: "MailPilot Authors"
+repository-code: "https://github.com/Kexiq-droid/mail_factory"
+url: "https://github.com/Kexiq-droid/mail_factory"
+license: "LicenseRef-MailPilot-Personal-1.0"
+license-url: "https://github.com/Kexiq-droid/mail_factory/blob/main/LICENSE"
+version: "0.2.0-rc.1"
+date-released: "2026-11-27"
+keywords:
+  - local-first
+  - email marketing
+  - cold email
+  - CRM
+  - Go
+  - React
+  - SQLite
+  - SMTP
+  - IMAP
+  - self-hosted
+  - privacy

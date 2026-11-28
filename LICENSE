@@ -1,0 +1,106 @@
+# MailPilot Personal Use License 1.0
+
+Copyright (c) 2026 MailPilot Authors
+
+SPDX-License-Identifier: LicenseRef-MailPilot-Personal-1.0
+
+This is a source-available license, not an OSI-approved open-source license.
+Read the whole text before using, copying, modifying, or distributing the
+software.
+
+## 1. Definitions
+
+**"Software"** means the MailPilot source code, documentation, schemas,
+migrations, build scripts, assets, and any accompanying files in this
+repository.
+
+**"Personal Use"** means use by an individual solely for personal,
+educational, research, evaluation, or other non-commercial purposes, where the
+use is not intended to produce revenue or commercial advantage.
+
+**"Commercial Use"** means any use that is not Personal Use, including without
+limitation:
+
+- use by or for a company, partnership, sole proprietorship, agency, or other
+  legal entity;
+- use in connection with a product or service that is sold, licensed, rented,
+  or otherwise monetized;
+- use for internal business operations, lead generation, sales, marketing, or
+  client work;
+- use by a freelancer or agency for a client;
+- integration into a commercial product or a paid hosted service;
+- use intended to obtain commercial advantage or monetary compensation.
+
+## 2. Personal Use grant
+
+Subject to this license, you are granted a worldwide, royalty-free,
+non-exclusive, non-transferable right to:
+
+- run the Software for Personal Use;
+- copy and modify the Software for Personal Use;
+- share the Software and your modifications for non-commercial purposes,
+  provided that this license and all copyright notices are included and the
+  recipient is bound by these terms.
+
+You may not sublicense, sell, rent, or redistribute the Software under a
+different license.
+
+## 3. Commercial Use requires a separate agreement
+
+Commercial Use is **not** granted by this license. Any Commercial Use requires
+a prior written commercial license from the copyright holder.
+
+To request one, email:
+
+**hello@2alexs.ru**
+
+Use the subject line: `MailPilot commercial license`.
+
+Include your name, company, intended use, expected number of users or
+installations, and whether the Software will be hosted for third parties.
+Commercial terms, support, and pricing are agreed individually in writing.
+
+Until you receive a signed commercial agreement, you may not use the Software
+for Commercial Use.
+
+## 4. Contributions
+
+Unless you and the copyright holder agree otherwise in writing, by submitting a
+contribution you grant the copyright holder a perpetual, worldwide,
+royalty-free, irrevocable license to use, modify, distribute, and relicense
+your contribution, and you confirm that you have the right to grant it.
+
+## 5. Trademarks
+
+This license does not grant permission to use the MailPilot name, logo, or
+other brand assets to endorse or promote a product or service without prior
+written permission.
+
+## 6. No warranty
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT. YOU ARE SOLELY
+RESPONSIBLE FOR COMPLIANCE WITH EMAIL, PRIVACY, ANTISPAM, AND DATA-PROTECTION
+LAWS IN YOUR JURISDICTION.
+
+## 7. Limitation of liability
+
+TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE COPYRIGHT HOLDER SHALL NOT BE
+LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE
+DAMAGES, OR FOR ANY LOSS OF DATA, REVENUE, PROFITS, OR BUSINESS OPPORTUNITY,
+ARISING OUT OF OR RELATED TO THE SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY
+OF SUCH DAMAGES.
+
+## 8. Termination
+
+Your rights under this license terminate automatically if you breach its
+terms, including using the Software for Commercial Use without a separate
+agreement. On termination, you must stop using the Software and delete copies
+in your possession or control, except where retention is required by law.
+
+## 9. Contact
+
+MailPilot Authors
+Email: **hello@2alexs.ru**
+Repository: https://github.com/Kexiq-droid/mail_factory
